@@ -79,7 +79,7 @@ export default TurboModuleRegistry.getEnforcing<Spec>(
 
 ```flow title="NativeLocalStorage.js"
 import type {TurboModule} from 'react-native';
-import {TurboModule, TurboModuleRegistry} from 'react-native';
+import {TurboModuleRegistry} from 'react-native';
 
 export interface Spec extends TurboModule {
   setItem(value: string, key: string): void;
@@ -87,6 +87,10 @@ export interface Spec extends TurboModule {
   removeItem(key: string): void;
   clear(): void;
 }
+
+export default (TurboModuleRegistry.getEnforcing<Spec>(
+  'NativeLocalStorage',
+): Spec);
 ```
 
 </TabItem>
