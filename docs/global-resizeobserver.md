@@ -11,7 +11,7 @@ The global [`ResizeObserver`](https://developer.mozilla.org/en-US/docs/Web/API/R
 
 Unlike the `onLayout` prop, `ResizeObserver` lets you observe any [element](element-nodes) from outside the component that renders it, choose which box to observe, and observe multiple elements with a single observer.
 
-Notifications are delivered asynchronously, after the task that changed the layout and its microtasks have finished.
+Notifications are delivered asynchronously, after the task that changed the layout and its microtasks have finished. Callbacks run before that layout change is painted on screen.
 
 ```tsx
 function MyComponent() {
@@ -59,7 +59,7 @@ new ResizeObserver(callback);
 
 **`callback`**
 
-A function which is called when the size of an observed element changes. It is also called once for each element right after you start observing it. The callback receives two parameters:
+A function which is called when the size of an observed element changes. It is also called with the initial size of each element you start observing, and with a size of 0 when an observed element is removed or hidden with `display: 'none'`. The callback receives two parameters:
 
 - `entries`: An array of [`ResizeObserverEntry`](global-resizeobserverentry) objects, one for each observed element whose size changed.
 - `observer`: The `ResizeObserver` instance which invoked the callback.
