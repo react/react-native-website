@@ -10,7 +10,7 @@ import type {ThemeConfig} from '@docusaurus/preset-classic';
 const theme: ThemeConfig['prism']['theme'] = {
   plain: {
     color: '#ffffff',
-    backgroundColor: 'rgb(21 23 26)',
+    backgroundColor: '#121417',
   },
   styles: [
     {
