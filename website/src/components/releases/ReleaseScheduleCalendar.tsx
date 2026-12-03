@@ -397,7 +397,7 @@ function DateCell({
 }
 
 export default function ReleaseScheduleCalendar({
-  defaultFutureCount = 12,
+  defaultFutureCount = 6,
   defaultShowHistory = true,
 }: ReleaseScheduleCalendarProps): ReactNode {
   const [futureCount, setFutureCount] = useState<number>(defaultFutureCount);
@@ -1463,6 +1463,8 @@ function YearGrid({
   year,
   asOf,
   locale,
+  minTotal,
+  maxTotal,
   eventsByDate,
   onOpenMonth,
   onInspectVersion,
@@ -1470,6 +1472,8 @@ function YearGrid({
   year: number;
   asOf: string;
   locale: string | undefined;
+  minTotal: number;
+  maxTotal: number;
   eventsByDate: Map<string, CalendarEvent[]>;
   onOpenMonth: (month0: number) => void;
   onInspectVersion: (version: string) => void;
@@ -1479,6 +1483,10 @@ function YearGrid({
   return (
     <div className={styles.yearGrid}>
       {MONTH_NAMES.map((monthName, month0) => {
+        const monthTotal = year * 12 + month0;
+        if (monthTotal < minTotal || monthTotal > maxTotal) {
+          return null;
+        }
         const firstDay = new Date(Date.UTC(year, month0, 1));
         const startDow = firstDay.getUTCDay();
         const daysInMonth = new Date(
