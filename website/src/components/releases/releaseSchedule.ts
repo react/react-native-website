@@ -5,6 +5,8 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+import {RELEASES, type ReleaseRecord} from './releasesData';
+
 export type SupportStatus =
   'Future' | 'Active' | 'End of Cycle' | 'Unsupported';
 
@@ -50,15 +52,6 @@ export interface GitHubSeriesData {
   rcs: GitHubTagInfo[];
   stable: GitHubTagInfo | null;
   patches: GitHubTagInfo[];
-}
-
-export interface PublishedReleaseAnchor {
-  minorNum: number;
-  version: string;
-  branchCut: string;
-  releaseDate: string;
-  blog: string;
-  releaseType: 'Breaking' | 'Non-breaking';
 }
 
 export interface ScheduledRelease {
@@ -115,121 +108,6 @@ export const GITHUB_RELEASES_PAGE_URL =
   'https://github.com/react/react-native/releases';
 
 /**
- * Published release history synced with
- * `website/src/components/releases/_releases-table.md`.
- */
-export const HISTORICAL_RELEASES: readonly PublishedReleaseAnchor[] = [
-  {
-    minorNum: 77,
-    version: '0.77',
-    branchCut: '2024-11-26',
-    releaseDate: '2025-01-21',
-    blog: '/blog/2025/01/21/version-0.77',
-    releaseType: 'Breaking',
-  },
-  {
-    minorNum: 78,
-    version: '0.78',
-    branchCut: '2025-01-15',
-    releaseDate: '2025-02-19',
-    blog: '/blog/2025/02/19/react-native-0.78',
-    releaseType: 'Breaking',
-  },
-  {
-    minorNum: 79,
-    version: '0.79',
-    branchCut: '2025-03-04',
-    releaseDate: '2025-04-08',
-    blog: '/blog/2025/04/08/react-native-0.79',
-    releaseType: 'Breaking',
-  },
-  {
-    minorNum: 80,
-    version: '0.80',
-    branchCut: '2025-05-07',
-    releaseDate: '2025-06-12',
-    blog: '/blog/2025/06/12/react-native-0.80',
-    releaseType: 'Breaking',
-  },
-  {
-    minorNum: 81,
-    version: '0.81',
-    branchCut: '2025-07-10',
-    releaseDate: '2025-08-12',
-    blog: '/blog/2025/08/12/react-native-0.81',
-    releaseType: 'Breaking',
-  },
-  {
-    minorNum: 82,
-    version: '0.82',
-    branchCut: '2025-09-01',
-    releaseDate: '2025-10-06',
-    blog: '/blog/2025/10/08/react-native-0.82',
-    releaseType: 'Breaking',
-  },
-  {
-    minorNum: 83,
-    version: '0.83',
-    branchCut: '2025-11-03',
-    releaseDate: '2025-12-10',
-    blog: '/blog/2025/12/10/react-native-0.83',
-    releaseType: 'Non-breaking',
-  },
-  {
-    minorNum: 84,
-    version: '0.84',
-    branchCut: '2026-01-05',
-    releaseDate: '2026-02-09',
-    blog: '/blog/2026/02/11/react-native-0.84',
-    releaseType: 'Breaking',
-  },
-  {
-    minorNum: 85,
-    version: '0.85',
-    branchCut: '2026-03-02',
-    releaseDate: '2026-04-06',
-    blog: '/blog/2026/04/07/react-native-0.85',
-    releaseType: 'Breaking',
-  },
-  {
-    minorNum: 86,
-    version: '0.86',
-    branchCut: '2026-05-04',
-    releaseDate: '2026-06-09',
-    blog: '/blog/2026/06/11/react-native-0.86',
-    releaseType: 'Non-breaking',
-  },
-  {
-    minorNum: 87,
-    version: '0.87',
-    branchCut: '2026-07-06',
-    releaseDate: '2026-08-11',
-    blog: '/blog/2026/08/11/react-native-0.87',
-    releaseType: 'Breaking',
-  },
-  {
-    minorNum: 88,
-    version: '0.88',
-    branchCut: '2026-09-07',
-    releaseDate: '2026-10-15',
-    blog: '/blog/2026/10/19/react-native-0.88',
-    releaseType: 'Non-breaking',
-  },
-];
-
-/**
- * First upcoming release slot (0.89 begins Nov 2026).
- * 0.89 and 0.90 are published as Future rows in `_releases-table.md`.
- */
-export const ANCHOR_START = {
-  year: 2026,
-  month: 11,
-  minorNum: 89,
-} as const;
-
-export const PUBLISHED_FUTURE_SLOTS = 2;
-
-/**
  * Deterministic SSR baseline date; updated to the visitor's local date on
  * client mount to avoid React hydration mismatches.
  */
@@ -248,21 +126,6 @@ export const MONTH_NAMES = [
   'October',
   'November',
   'December',
-] as const;
-
-export const MONTH_SHORT = [
-  'Jan',
-  'Feb',
-  'Mar',
-  'Apr',
-  'May',
-  'Jun',
-  'Jul',
-  'Aug',
-  'Sep',
-  'Oct',
-  'Nov',
-  'Dec',
 ] as const;
 
 export const DOW_SHORT = [
@@ -344,6 +207,27 @@ export function firstMondayOfMonth(year: number, month1Based: number): string {
   const offset = (8 - dow) % 7;
   first.setUTCDate(1 + offset);
   return toISO(first);
+}
+
+function parseMinorNumber(version: string): number {
+  const parts = version.split('.').map(Number);
+  return parts[1] ?? 0;
+}
+
+function nextOddMonth(
+  year: number,
+  month1Based: number
+): {
+  year: number;
+  month: number;
+} {
+  let nextMonth = month1Based % 2 === 1 ? month1Based + 2 : month1Based + 1;
+  let nextYear = year;
+  if (nextMonth > 12) {
+    nextMonth -= 12;
+    nextYear += 1;
+  }
+  return {year: nextYear, month: nextMonth};
 }
 
 /**
@@ -505,7 +389,7 @@ function buildFutureMilestones(
 }
 
 function buildHistoricalMilestones(
-  h: PublishedReleaseAnchor,
+  h: ReleaseRecord,
   ghSeries?: GitHubSeriesData
 ): ReleaseMilestone[] {
   const defaultStableUrl = `${GITHUB_RELEASES_PAGE_URL}/tag/v${h.version}.0`;
@@ -586,40 +470,82 @@ function buildHistoricalMilestones(
 function generateFutureSeries(
   count: number,
   options: ScheduleOptions,
+  publishedAsc: readonly ReleaseRecord[],
+  scheduledFutureAsc: readonly ReleaseRecord[],
   githubBySeries?: Map<string, GitHubSeriesData>
 ): ScheduledRelease[] {
   const result: ScheduledRelease[] = [];
-  let year: number = ANCHOR_START.year;
-  let month: number = ANCHOR_START.month;
+
+  const lastPublished = publishedAsc[publishedAsc.length - 1];
+  const firstScheduled = scheduledFutureAsc[0];
+
+  let startMinor: number;
+  let year: number;
+  let month: number;
+
+  if (firstScheduled) {
+    startMinor = parseMinorNumber(firstScheduled.version);
+    const dt = parseISO(firstScheduled.branchCut);
+    year = dt.getUTCFullYear();
+    month = dt.getUTCMonth() + 1;
+  } else if (lastPublished) {
+    startMinor = parseMinorNumber(lastPublished.version) + 1;
+    const dt = parseISO(lastPublished.branchCut);
+    const next = nextOddMonth(dt.getUTCFullYear(), dt.getUTCMonth() + 1);
+    year = next.year;
+    month = next.month;
+  } else {
+    startMinor = 89;
+    year = 2026;
+    month = 11;
+  }
+
+  const firstFutureIsBreaking = firstScheduled
+    ? firstScheduled.releaseType === 'Breaking'
+    : lastPublished?.releaseType !== 'Breaking';
 
   for (let i = 0; i < count; i++) {
-    const minorNum = ANCHOR_START.minorNum + i;
-    const branchCut = firstMondayOfMonth(year, month);
-    const releaseDate = addDays(branchCut, options.rcWeeks * 7);
+    const scheduledAnchor = scheduledFutureAsc[i];
+    const minorNum = startMinor + i;
+    const defaultBranchCut = firstMondayOfMonth(year, month);
+    const useScheduledAnchor =
+      Boolean(scheduledAnchor) &&
+      options.rcWeeks === 5 &&
+      options.versioning === 'zero-x';
+
+    const branchCut = useScheduledAnchor
+      ? scheduledAnchor.branchCut
+      : defaultBranchCut;
+    const releaseDate = useScheduledAnchor
+      ? scheduledAnchor.releaseDate
+      : addDays(branchCut, options.rcWeeks * 7);
     const patchDate = addDays(releaseDate, 7);
     const goldenDate = addDays(branchCut, (options.rcWeeks - 1) * 7);
 
     let version = `0.${minorNum}`;
-    let releaseType = 'Breaking';
+    let releaseType = '';
 
-    if (options.versioning === 'semver-1-2027' && i >= 3) {
-      const semverIdx = i - 3;
+    // Semver 1.0+ RFC mode: transitions to 1.0 starting from May 2027 (0.92 slot)
+    if (options.versioning === 'semver-1-2027' && minorNum >= 92) {
+      const semverIdx = minorNum - 92;
       const major = Math.floor(semverIdx / 3) + 1;
       const minor = semverIdx % 3;
       version = `${major}.${minor}`;
       releaseType = minor === 0 ? 'Major (Breaking)' : 'Non-breaking';
     } else if (options.breakingMode === 'alternating') {
-      releaseType = i % 2 === 0 ? 'Breaking' : 'Non-breaking';
-    } else if (options.breakingMode === 'major-2x') {
-      if (i === 0) {
-        releaseType = 'Breaking';
-      } else if (i === 1) {
-        releaseType = 'Non-breaking';
+      if (scheduledAnchor) {
+        releaseType = scheduledAnchor.releaseType;
       } else {
-        releaseType = (i - 2) % 3 === 0 ? 'Breaking' : 'Non-breaking';
+        const isBreaking =
+          i % 2 === 0 ? firstFutureIsBreaking : !firstFutureIsBreaking;
+        releaseType = isBreaking ? 'Breaking' : 'Non-breaking';
       }
-    } else {
-      releaseType = '';
+    } else if (options.breakingMode === 'major-2x') {
+      if (scheduledAnchor) {
+        releaseType = scheduledAnchor.releaseType;
+      } else {
+        releaseType = (minorNum - 91) % 3 === 0 ? 'Breaking' : 'Non-breaking';
+      }
     }
 
     const ghSeries = githubBySeries?.get(version);
@@ -641,11 +567,6 @@ function generateFutureSeries(
       goldenDate;
     const effectivePatchDate = ghSeries?.patches[0]?.date ?? patchDate;
 
-    const isPublishedFuture =
-      i < PUBLISHED_FUTURE_SLOTS &&
-      options.rcWeeks === 5 &&
-      options.versioning === 'zero-x';
-
     result.push({
       minorNum,
       version,
@@ -660,18 +581,16 @@ function generateFutureSeries(
       latestRc,
       stableReleaseUrl: ghSeries?.stable?.url ?? null,
       releaseType,
-      source: isPublishedFuture ? 'overview-future' : 'projected',
+      source: useScheduledAnchor ? 'overview-future' : 'projected',
       support: 'Future',
       inRC: false,
       isLatestStable: false,
       milestones,
     });
 
-    month += 2;
-    if (month > 12) {
-      month -= 12;
-      year += 1;
-    }
+    const next = nextOddMonth(year, month);
+    year = next.year;
+    month = next.month;
   }
 
   return result;
@@ -681,15 +600,21 @@ export function buildReleaseSchedule(
   options: ScheduleOptions,
   githubBySeries?: Map<string, GitHubSeriesData>
 ): ScheduleResult {
+  const recordsAsc = [...RELEASES].reverse();
+  const publishedAsc = recordsAsc.filter(r => r.released);
+  const scheduledFutureAsc = recordsAsc.filter(r => !r.released);
+
   // Generate 3 extra lookahead releases so End of Cycle and Unsupported dates
   // are available for every visible row.
   const futureWithLookahead = generateFutureSeries(
     options.futureCount + 3,
     options,
+    publishedAsc,
+    scheduledFutureAsc,
     githubBySeries
   );
 
-  const history: ScheduledRelease[] = HISTORICAL_RELEASES.map(h => {
+  const history: ScheduledRelease[] = publishedAsc.map(h => {
     const ghSeries = githubBySeries?.get(h.version);
     const latestRc =
       ghSeries && ghSeries.rcs.length > 0
@@ -698,7 +623,7 @@ export function buildReleaseSchedule(
     const firstPatch = ghSeries?.patches[0] ?? null;
 
     return {
-      minorNum: h.minorNum,
+      minorNum: parseMinorNumber(h.version),
       version: h.version,
       branchCut: h.branchCut,
       goldenDate: latestRc ? latestRc.date : addDays(h.releaseDate, -7),
@@ -706,7 +631,7 @@ export function buildReleaseSchedule(
       patchDate: firstPatch ? firstPatch.date : addDays(h.releaseDate, 7),
       eocDate: null,
       eolDate: null,
-      blog: h.blog,
+      blog: h.blog ?? '',
       githubSearchUrl: `${GITHUB_RELEASES_PAGE_URL}?q=v${h.version}`,
       latestRc,
       stableReleaseUrl:
