@@ -5,18 +5,17 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import {RELEASES, type ReleaseRecord} from './releasesData';
+import {
+  RELEASES,
+  getSupportStatusForRank,
+  type ReleaseRecord,
+  type ReleaseType,
+  type SupportStatus,
+} from './releasesData';
 
-export type SupportStatus =
-  'Future' | 'Active' | 'End of Cycle' | 'Unsupported';
+export type {ReleaseType, SupportStatus};
 
 export type MilestoneKind = 'cut' | 'rc' | 'golden' | 'stable' | 'patch';
-
-export type VersioningMode = 'zero-x' | 'semver-1-2027';
-
-export type BreakingCadenceMode = 'alternating' | 'major-2x' | 'none';
-
-export type ReleaseSource = 'published' | 'overview-future' | 'projected';
 
 export interface ReleaseMilestone {
   kind: MilestoneKind;
@@ -55,34 +54,22 @@ export interface GitHubSeriesData {
 }
 
 export interface ScheduledRelease {
-  minorNum: number;
   version: string;
   branchCut: string;
   goldenDate: string;
   releaseDate: string;
-  patchDate: string;
   eocDate: string | null;
   eolDate: string | null;
   blog: string;
   githubSearchUrl: string;
   latestRc: GitHubTagInfo | null;
   stableReleaseUrl: string | null;
-  releaseType: string;
-  source: ReleaseSource;
+  releaseType: ReleaseType;
+  released: boolean;
   support: SupportStatus;
   inRC: boolean;
   isLatestStable: boolean;
   milestones: ReleaseMilestone[];
-}
-
-export interface ScheduleOptions {
-  futureCount: number;
-  asOf: string;
-  versioning: VersioningMode;
-  showHistory: boolean;
-  rcWeeks: number;
-  breakingMode: BreakingCadenceMode;
-  includePatch: boolean;
 }
 
 export interface IcsOptions {
@@ -91,14 +78,14 @@ export interface IcsOptions {
   golden: boolean;
   stable: boolean;
   patch: boolean;
-  futureOnly: boolean;
+  upcomingOnly: boolean;
 }
 
 export interface ScheduleResult {
   allAsc: ScheduledRelease[];
   visibleAsc: ScheduledRelease[];
   visibleDesc: ScheduledRelease[];
-  futureOnlyAsc: ScheduledRelease[];
+  upcomingAsc: ScheduledRelease[];
 }
 
 export const GITHUB_RELEASES_API_URL =
@@ -111,7 +98,7 @@ export const GITHUB_RELEASES_PAGE_URL =
  * Deterministic SSR baseline date; updated to the visitor's local date on
  * client mount to avoid React hydration mismatches.
  */
-export const SSR_DEFAULT_AS_OF = '2026-12-03';
+export const SSR_DEFAULT_TODAY = '2026-12-03';
 
 export const MONTH_NAMES = [
   'January',
@@ -201,35 +188,6 @@ export function getLocalTodayISO(): string {
   return `${y}-${m}-${d}`;
 }
 
-export function firstMondayOfMonth(year: number, month1Based: number): string {
-  const first = new Date(Date.UTC(year, month1Based - 1, 1));
-  const dow = first.getUTCDay();
-  const offset = (8 - dow) % 7;
-  first.setUTCDate(1 + offset);
-  return toISO(first);
-}
-
-function parseMinorNumber(version: string): number {
-  const parts = version.split('.').map(Number);
-  return parts[1] ?? 0;
-}
-
-function nextOddMonth(
-  year: number,
-  month1Based: number
-): {
-  year: number;
-  month: number;
-} {
-  let nextMonth = month1Based % 2 === 1 ? month1Based + 2 : month1Based + 1;
-  let nextYear = year;
-  if (nextMonth > 12) {
-    nextMonth -= 12;
-    nextYear += 1;
-  }
-  return {year: nextYear, month: nextMonth};
-}
-
 /**
  * Parses GitHub Releases API rows from `react/react-native` into per-series
  * RC, stable, and patch records sorted ascending by version number.
@@ -303,12 +261,8 @@ export function parseGitHubReleases(
   return map;
 }
 
-function buildFutureMilestones(
-  version: string,
-  branchCut: string,
-  releaseDate: string,
-  patchDate: string,
-  options: ScheduleOptions,
+function buildUpcomingMilestones(
+  record: ReleaseRecord,
   ghSeries?: GitHubSeriesData
 ): ReleaseMilestone[] {
   const actualRcByIndex = new Map<number, GitHubTagInfo>();
@@ -320,17 +274,21 @@ function buildFutureMilestones(
     }
   }
 
+  const weeksBetween = Math.max(
+    1,
+    Math.round(diffDays(record.branchCut, record.releaseDate) / 7)
+  );
   const maxActualRc =
     ghSeries && ghSeries.rcs.length > 0
       ? Math.max(...ghSeries.rcs.map(r => r.rcNumber ?? 0))
       : -1;
-  const rcCount = Math.max(options.rcWeeks, maxActualRc + 1);
-  const goldenIdx = options.rcWeeks - 1;
+  const rcCount = Math.max(weeksBetween, maxActualRc + 1);
+  const goldenIdx = weeksBetween - 1;
 
   const milestones: ReleaseMilestone[] = [];
   for (let w = 0; w < rcCount; w++) {
     const actual = actualRcByIndex.get(w);
-    const dt = actual ? actual.date : addDays(branchCut, w * 7);
+    const dt = actual ? actual.date : addDays(record.branchCut, w * 7);
     const isCut = w === 0;
     const isGolden = w === goldenIdx;
     const manualTest = w === 0 || w === 1 || isGolden;
@@ -341,7 +299,7 @@ function buildFutureMilestones(
         : `RC${w}`;
     milestones.push({
       kind: isCut ? 'cut' : isGolden ? 'golden' : 'rc',
-      code: `${version}.0-rc.${w}`,
+      code: `${record.version}.0-rc.${w}`,
       label,
       date: dt,
       manualTest,
@@ -351,18 +309,17 @@ function buildFutureMilestones(
   }
 
   const actualStable = ghSeries?.stable ?? null;
-  const stableDate = actualStable ? actualStable.date : releaseDate;
   milestones.push({
     kind: 'stable',
-    code: `${version}.0`,
-    label: `${version}.0 (Stable)`,
-    date: stableDate,
+    code: `${record.version}.0`,
+    label: `${record.version}.0 (Stable)`,
+    date: actualStable ? actualStable.date : record.releaseDate,
     manualTest: false,
     url: actualStable?.url,
     isActual: Boolean(actualStable),
   });
 
-  if (ghSeries && ghSeries.patches.length > 0) {
+  if (ghSeries) {
     for (const patch of ghSeries.patches) {
       milestones.push({
         kind: 'patch',
@@ -374,42 +331,33 @@ function buildFutureMilestones(
         isActual: true,
       });
     }
-  } else if (options.includePatch) {
-    milestones.push({
-      kind: 'patch',
-      code: `${version}.1`,
-      label: `${version}.1 (First Patch)`,
-      date: patchDate,
-      manualTest: false,
-      isActual: false,
-    });
   }
 
   return milestones;
 }
 
-function buildHistoricalMilestones(
-  h: ReleaseRecord,
+function buildPublishedMilestones(
+  record: ReleaseRecord,
   ghSeries?: GitHubSeriesData
 ): ReleaseMilestone[] {
-  const defaultStableUrl = `${GITHUB_RELEASES_PAGE_URL}/tag/v${h.version}.0`;
+  const defaultStableUrl = `${GITHUB_RELEASES_PAGE_URL}/tag/v${record.version}.0`;
 
   if (!ghSeries || (ghSeries.rcs.length === 0 && !ghSeries.stable)) {
     return [
       {
         kind: 'cut',
-        code: `${h.version}.0-rc.0`,
+        code: `${record.version}.0-rc.0`,
         label: 'RC0 (Branch Cut)',
-        date: h.branchCut,
+        date: record.branchCut,
         manualTest: true,
-        url: `${GITHUB_RELEASES_PAGE_URL}/tag/v${h.version}.0-rc.0`,
+        url: `${GITHUB_RELEASES_PAGE_URL}/tag/v${record.version}.0-rc.0`,
         isActual: true,
       },
       {
         kind: 'stable',
-        code: `${h.version}.0`,
-        label: `${h.version}.0 (Stable)`,
-        date: h.releaseDate,
+        code: `${record.version}.0`,
+        label: `${record.version}.0 (Stable)`,
+        date: record.releaseDate,
         manualTest: false,
         url: defaultStableUrl,
         isActual: true,
@@ -444,9 +392,9 @@ function buildHistoricalMilestones(
 
   milestones.push({
     kind: 'stable',
-    code: `${h.version}.0`,
-    label: `${h.version}.0 (Stable)`,
-    date: ghSeries.stable?.date ?? h.releaseDate,
+    code: `${record.version}.0`,
+    label: `${record.version}.0 (Stable)`,
+    date: ghSeries.stable?.date ?? record.releaseDate,
     manualTest: false,
     url: ghSeries.stable?.url ?? defaultStableUrl,
     isActual: true,
@@ -467,228 +415,78 @@ function buildHistoricalMilestones(
   return milestones;
 }
 
-function generateFutureSeries(
-  count: number,
-  options: ScheduleOptions,
-  publishedAsc: readonly ReleaseRecord[],
-  scheduledFutureAsc: readonly ReleaseRecord[],
-  githubBySeries?: Map<string, GitHubSeriesData>
-): ScheduledRelease[] {
-  const result: ScheduledRelease[] = [];
+export function buildReleaseSchedule(
+  todayIso: string,
+  githubBySeries?: Map<string, GitHubSeriesData>,
+  showUnsupported = true
+): ScheduleResult {
+  let releasedRank = 0;
 
-  const lastPublished = publishedAsc[publishedAsc.length - 1];
-  const firstScheduled = scheduledFutureAsc[0];
-
-  let startMinor: number;
-  let year: number;
-  let month: number;
-
-  if (firstScheduled) {
-    startMinor = parseMinorNumber(firstScheduled.version);
-    const dt = parseISO(firstScheduled.branchCut);
-    year = dt.getUTCFullYear();
-    month = dt.getUTCMonth() + 1;
-  } else if (lastPublished) {
-    startMinor = parseMinorNumber(lastPublished.version) + 1;
-    const dt = parseISO(lastPublished.branchCut);
-    const next = nextOddMonth(dt.getUTCFullYear(), dt.getUTCMonth() + 1);
-    year = next.year;
-    month = next.month;
-  } else {
-    startMinor = 89;
-    year = 2026;
-    month = 11;
-  }
-
-  const firstFutureIsBreaking = firstScheduled
-    ? firstScheduled.releaseType === 'Breaking'
-    : lastPublished?.releaseType !== 'Breaking';
-
-  for (let i = 0; i < count; i++) {
-    const scheduledAnchor = scheduledFutureAsc[i];
-    const minorNum = startMinor + i;
-    const defaultBranchCut = firstMondayOfMonth(year, month);
-    const useScheduledAnchor =
-      Boolean(scheduledAnchor) &&
-      options.rcWeeks === 5 &&
-      options.versioning === 'zero-x';
-
-    const branchCut = useScheduledAnchor
-      ? scheduledAnchor.branchCut
-      : defaultBranchCut;
-    const releaseDate = useScheduledAnchor
-      ? scheduledAnchor.releaseDate
-      : addDays(branchCut, options.rcWeeks * 7);
-    const patchDate = addDays(releaseDate, 7);
-    const goldenDate = addDays(branchCut, (options.rcWeeks - 1) * 7);
-
-    let version = `0.${minorNum}`;
-    let releaseType = '';
-
-    // Semver 1.0+ RFC mode: transitions to 1.0 starting from May 2027 (0.92 slot)
-    if (options.versioning === 'semver-1-2027' && minorNum >= 92) {
-      const semverIdx = minorNum - 92;
-      const major = Math.floor(semverIdx / 3) + 1;
-      const minor = semverIdx % 3;
-      version = `${major}.${minor}`;
-      releaseType = minor === 0 ? 'Major (Breaking)' : 'Non-breaking';
-    } else if (options.breakingMode === 'alternating') {
-      if (scheduledAnchor) {
-        releaseType = scheduledAnchor.releaseType;
-      } else {
-        const isBreaking =
-          i % 2 === 0 ? firstFutureIsBreaking : !firstFutureIsBreaking;
-        releaseType = isBreaking ? 'Breaking' : 'Non-breaking';
-      }
-    } else if (options.breakingMode === 'major-2x') {
-      if (scheduledAnchor) {
-        releaseType = scheduledAnchor.releaseType;
-      } else {
-        releaseType = (minorNum - 91) % 3 === 0 ? 'Breaking' : 'Non-breaking';
-      }
+  const allDesc: ScheduledRelease[] = RELEASES.map(record => {
+    const released = Boolean(record.released);
+    const support = getSupportStatusForRank(released, releasedRank);
+    const isLatestStable = released && releasedRank === 0;
+    if (released) {
+      releasedRank += 1;
     }
 
-    const ghSeries = githubBySeries?.get(version);
-    const milestones = buildFutureMilestones(
-      version,
-      branchCut,
-      releaseDate,
-      patchDate,
-      options,
-      ghSeries
-    );
+    const ghSeries = githubBySeries?.get(record.version);
     const latestRc =
       ghSeries && ghSeries.rcs.length > 0
         ? ghSeries.rcs[ghSeries.rcs.length - 1]
         : null;
-    const effectiveReleaseDate = ghSeries?.stable?.date ?? releaseDate;
-    const effectiveGoldenDate =
-      ghSeries?.rcs.find(r => r.rcNumber === options.rcWeeks - 1)?.date ??
-      goldenDate;
-    const effectivePatchDate = ghSeries?.patches[0]?.date ?? patchDate;
+    const milestones = released
+      ? buildPublishedMilestones(record, ghSeries)
+      : buildUpcomingMilestones(record, ghSeries);
 
-    result.push({
-      minorNum,
-      version,
-      branchCut,
-      goldenDate: effectiveGoldenDate,
-      releaseDate: effectiveReleaseDate,
-      patchDate: effectivePatchDate,
-      eocDate: null,
-      eolDate: null,
-      blog: '',
-      githubSearchUrl: `${GITHUB_RELEASES_PAGE_URL}?q=v${version}`,
-      latestRc,
-      stableReleaseUrl: ghSeries?.stable?.url ?? null,
-      releaseType,
-      source: useScheduledAnchor ? 'overview-future' : 'projected',
-      support: 'Future',
-      inRC: false,
-      isLatestStable: false,
-      milestones,
-    });
-
-    const next = nextOddMonth(year, month);
-    year = next.year;
-    month = next.month;
-  }
-
-  return result;
-}
-
-export function buildReleaseSchedule(
-  options: ScheduleOptions,
-  githubBySeries?: Map<string, GitHubSeriesData>
-): ScheduleResult {
-  const recordsAsc = [...RELEASES].reverse();
-  const publishedAsc = recordsAsc.filter(r => r.released);
-  const scheduledFutureAsc = recordsAsc.filter(r => !r.released);
-
-  // Generate 3 extra lookahead releases so End of Cycle and Unsupported dates
-  // are available for every visible row.
-  const futureWithLookahead = generateFutureSeries(
-    options.futureCount + 3,
-    options,
-    publishedAsc,
-    scheduledFutureAsc,
-    githubBySeries
-  );
-
-  const history: ScheduledRelease[] = publishedAsc.map(h => {
-    const ghSeries = githubBySeries?.get(h.version);
-    const latestRc =
-      ghSeries && ghSeries.rcs.length > 0
-        ? ghSeries.rcs[ghSeries.rcs.length - 1]
-        : null;
-    const firstPatch = ghSeries?.patches[0] ?? null;
+    const goldenMilestone = milestones.find(m => m.kind === 'golden');
+    const effectiveReleaseDate = released
+      ? record.releaseDate
+      : (ghSeries?.stable?.date ?? record.releaseDate);
 
     return {
-      minorNum: parseMinorNumber(h.version),
-      version: h.version,
-      branchCut: h.branchCut,
-      goldenDate: latestRc ? latestRc.date : addDays(h.releaseDate, -7),
-      releaseDate: h.releaseDate,
-      patchDate: firstPatch ? firstPatch.date : addDays(h.releaseDate, 7),
+      version: record.version,
+      branchCut: record.branchCut,
+      goldenDate: goldenMilestone?.date ?? addDays(effectiveReleaseDate, -7),
+      releaseDate: effectiveReleaseDate,
       eocDate: null,
       eolDate: null,
-      blog: h.blog ?? '',
-      githubSearchUrl: `${GITHUB_RELEASES_PAGE_URL}?q=v${h.version}`,
+      blog: record.blog ?? '',
+      githubSearchUrl: `${GITHUB_RELEASES_PAGE_URL}?q=v${record.version}`,
       latestRc,
-      stableReleaseUrl:
-        ghSeries?.stable?.url ??
-        `${GITHUB_RELEASES_PAGE_URL}/tag/v${h.version}.0`,
-      releaseType: options.breakingMode === 'none' ? '' : h.releaseType,
-      source: 'published',
-      support: 'Unsupported',
-      inRC: false,
-      isLatestStable: false,
-      milestones: buildHistoricalMilestones(h, ghSeries),
+      stableReleaseUrl: released
+        ? (ghSeries?.stable?.url ??
+          `${GITHUB_RELEASES_PAGE_URL}/tag/v${record.version}.0`)
+        : (ghSeries?.stable?.url ?? null),
+      releaseType: record.releaseType,
+      released,
+      support,
+      inRC: !released && (record.branchCut <= todayIso || latestRc !== null),
+      isLatestStable,
+      milestones,
     };
   });
 
-  const allAsc = [...history, ...futureWithLookahead];
+  const allAsc = [...allDesc].reverse();
 
+  // Derive known EoC (2 releases later) and EOL (3 releases later) from
+  // scheduled entries in RELEASES without extrapolating beyond the table.
   for (let i = 0; i < allAsc.length; i++) {
     allAsc[i].eocDate = allAsc[i + 2]?.releaseDate ?? null;
     allAsc[i].eolDate = allAsc[i + 3]?.releaseDate ?? null;
   }
 
-  const releasedAsc = allAsc.filter(r => r.releaseDate <= options.asOf);
-  const rankByVersion = new Map<string, number>();
-  releasedAsc.forEach((r, idx) => {
-    rankByVersion.set(r.version, releasedAsc.length - 1 - idx);
-  });
-
-  for (const r of allAsc) {
-    if (r.releaseDate > options.asOf) {
-      r.support = 'Future';
-      r.inRC = r.branchCut <= options.asOf || r.latestRc !== null;
-      r.isLatestStable = false;
-    } else {
-      const rank = rankByVersion.get(r.version) ?? 99;
-      r.inRC = false;
-      r.isLatestStable = rank === 0;
-      if (rank === 0 || rank === 1) {
-        r.support = 'Active';
-      } else if (rank === 2) {
-        r.support = 'End of Cycle';
-      } else {
-        r.support = 'Unsupported';
-      }
-    }
-  }
-
-  const futureOnlyAsc = futureWithLookahead.slice(0, options.futureCount);
-  const visibleAsc = options.showHistory
-    ? [...history, ...futureOnlyAsc]
-    : futureOnlyAsc;
+  const visibleAsc = showUnsupported
+    ? allAsc
+    : allAsc.filter(r => r.support !== 'Unsupported');
   const visibleDesc = [...visibleAsc].reverse();
+  const upcomingAsc = allAsc.filter(r => !r.released);
 
   return {
     allAsc,
     visibleAsc,
     visibleDesc,
-    futureOnlyAsc,
+    upcomingAsc,
   };
 }
 
@@ -708,9 +506,9 @@ export function buildOverviewMarkdown(data: ScheduleResult): string {
 
 export function buildRcMarkdown(
   data: ScheduleResult,
-  futureOnly: boolean
+  upcomingOnly: boolean
 ): string {
-  const rows = futureOnly ? data.futureOnlyAsc : data.visibleAsc;
+  const rows = upcomingOnly ? data.upcomingAsc : data.visibleAsc;
   const lines = [
     '| Release Series | Type | Date | Event | Notes |',
     '| --- | --- | --- | --- | --- |',
@@ -737,11 +535,11 @@ export function buildRcMarkdown(
 
 export function buildICS(
   data: ScheduleResult,
-  asOf: string,
+  todayIso: string,
   icsOptions: IcsOptions
 ): string {
-  const rows = icsOptions.futureOnly ? data.futureOnlyAsc : data.visibleAsc;
-  const stamp = `${asOf.replace(/-/g, '')}T000000Z`;
+  const rows = icsOptions.upcomingOnly ? data.upcomingAsc : data.visibleAsc;
+  const stamp = `${todayIso.replace(/-/g, '')}T000000Z`;
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
@@ -762,8 +560,8 @@ export function buildICS(
       const summary = `React Native ${r.version} — ${m.label}`;
       const descParts = [
         `Series: ${r.version}.x`,
-        r.releaseType ? `Type: ${r.releaseType}` : '',
-        `Target version: ${m.code}`,
+        `Type: ${r.releaseType}`,
+        `Version: ${m.code}`,
         m.url ? `GitHub Release: ${m.url}` : '',
         m.manualTest ? 'Release Crew manual QA milestone.' : '',
         'Schedule reference: https://reactnative.dev/releases/overview',
@@ -792,14 +590,12 @@ export function buildCSV(data: ScheduleResult): string {
     'version',
     'release_type',
     'branch_cut',
-    'golden_rc',
+    'latest_or_golden_rc',
     'release_date',
-    'first_patch',
     'end_of_cycle',
     'unsupported',
     'support_status',
-    'latest_rc',
-    'source',
+    'latest_rc_tag',
   ];
   const lines = [header.join(',')];
   for (const r of data.visibleDesc) {
@@ -807,16 +603,12 @@ export function buildCSV(data: ScheduleResult): string {
       `${r.version}.x`,
       r.releaseType,
       r.branchCut,
-      r.source === 'published' && !r.latestRc ? '' : r.goldenDate,
+      r.latestRc?.date ?? (r.released ? '' : r.goldenDate),
       r.releaseDate,
-      r.source === 'published' && !r.milestones.some(m => m.kind === 'patch')
-        ? ''
-        : r.patchDate,
       r.eocDate ?? '',
       r.eolDate ?? '',
       r.support,
       r.latestRc?.tag ?? '',
-      r.source,
     ].map(value =>
       value.includes(',') ? `"${value.replace(/"/g, '""')}"` : value
     );
@@ -825,33 +617,21 @@ export function buildCSV(data: ScheduleResult): string {
   return lines.join('\n');
 }
 
-export function buildJSON(
-  data: ScheduleResult,
-  options: ScheduleOptions
-): string {
+export function buildJSON(data: ScheduleResult): string {
   const payload = {
-    generatedAsOf: options.asOf,
     source: 'https://reactnative.dev/releases/overview',
     githubReleases: GITHUB_RELEASES_PAGE_URL,
-    cadence: {
-      branchCutRule: 'First Monday of every odd-numbered month',
-      stabilizationWeeks: options.rcWeeks,
-      supportedMinorSeries: 3,
-    },
     releases: data.visibleDesc.map(r => ({
       version: `${r.version}.x`,
-      releaseType: r.releaseType || undefined,
+      releaseType: r.releaseType,
       branchCut: r.branchCut,
-      goldenRc: r.goldenDate,
       releaseDate: r.releaseDate,
-      firstPatch: r.patchDate,
       endOfCycle: r.eocDate,
       unsupported: r.eolDate,
       support: r.support,
       latestRc: r.latestRc
         ? {tag: r.latestRc.tag, date: r.latestRc.date, url: r.latestRc.url}
         : undefined,
-      source: r.source,
       milestones: r.milestones.map(m => ({
         code: m.code,
         label: m.label,

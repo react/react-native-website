@@ -7,6 +7,9 @@
 
 export type ReleaseType = 'Breaking' | 'Non-breaking';
 
+export type SupportStatus =
+  'Future' | 'Active' | 'End of Cycle' | 'Unsupported';
+
 export interface ReleaseRecord {
   /** Minor series version, e.g. '0.89' (rendered as '0.89.x'). */
   version: string;
@@ -142,3 +145,19 @@ export const RELEASES: readonly ReleaseRecord[] = [
     releaseType: 'Breaking',
   },
 ];
+
+export function getSupportStatusForRank(
+  released: boolean | undefined,
+  releasedRank: number
+): SupportStatus {
+  if (!released) {
+    return 'Future';
+  }
+  if (releasedRank === 0 || releasedRank === 1) {
+    return 'Active';
+  }
+  if (releasedRank === 2) {
+    return 'End of Cycle';
+  }
+  return 'Unsupported';
+}

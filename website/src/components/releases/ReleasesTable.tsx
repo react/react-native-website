@@ -8,24 +8,7 @@
 import Link from '@docusaurus/Link';
 import type {ReactNode} from 'react';
 
-import {RELEASES, type ReleaseRecord} from './releasesData';
-import type {SupportStatus} from './releaseSchedule';
-
-function getSupportStatus(
-  release: ReleaseRecord,
-  releasedRank: number
-): SupportStatus {
-  if (!release.released) {
-    return 'Future';
-  }
-  if (releasedRank === 0 || releasedRank === 1) {
-    return 'Active';
-  }
-  if (releasedRank === 2) {
-    return 'End of Cycle';
-  }
-  return 'Unsupported';
-}
+import {RELEASES, getSupportStatusForRank} from './releasesData';
 
 export default function ReleasesTable(): ReactNode {
   let releasedRank = 0;
@@ -44,7 +27,10 @@ export default function ReleasesTable(): ReactNode {
         </thead>
         <tbody>
           {RELEASES.map(release => {
-            const support = getSupportStatus(release, releasedRank);
+            const support = getSupportStatusForRank(
+              release.released,
+              releasedRank
+            );
             if (release.released) {
               releasedRank += 1;
             }

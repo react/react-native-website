@@ -20,7 +20,7 @@ import {
   GITHUB_RELEASES_API_URL,
   GITHUB_RELEASES_PAGE_URL,
   MONTH_NAMES,
-  SSR_DEFAULT_AS_OF,
+  SSR_DEFAULT_TODAY,
   addDays,
   buildCSV,
   buildICS,
@@ -34,15 +34,14 @@ import {
   getLocalTodayISO,
   parseGitHubReleases,
   parseISO,
-  type BreakingCadenceMode,
   type GitHubReleaseApiItem,
   type GitHubSeriesData,
   type IcsOptions,
   type MilestoneKind,
   type ReleaseMilestone,
+  type ReleaseType,
   type ScheduleResult,
   type ScheduledRelease,
-  type VersioningMode,
 } from './releaseSchedule';
 import styles from './ReleaseScheduleCalendar.module.css';
 
@@ -59,18 +58,14 @@ interface CalendarEvent {
   date: string;
 }
 
-export interface ReleaseScheduleCalendarProps {
-  /** Initial number of future releases to project (default: 6). */
-  defaultFutureCount?: number;
-  /** Whether to show published historical releases on load (default: true). */
-  defaultShowHistory?: boolean;
-}
-
 const GITHUB_CACHE_KEY = 'rn-release-schedule-gh-v1';
 const GITHUB_CACHE_TTL_MS = 15 * 60 * 1000;
 
+const RELEASE_CREW_QA_TOOLTIP =
+  'Release Crew runs manual verification on RC0, RC1, and the Golden RC before publishing.';
+
 function pillVariantClass(
-  variant: 'success' | 'info' | 'primary' | 'warning' | 'danger' | 'secondary'
+  variant: 'success' | 'info' | 'primary' | 'warning' | 'secondary'
 ): string {
   switch (variant) {
     case 'success':
@@ -81,8 +76,6 @@ function pillVariantClass(
       return styles.pillPrimary;
     case 'warning':
       return styles.pillWarning;
-    case 'danger':
-      return styles.pillDanger;
     case 'secondary':
       return styles.pillSecondary;
   }
@@ -120,17 +113,7 @@ function supportBadge(r: ScheduledRelease): ReactNode {
   );
 }
 
-function typeBadge(releaseType: string): ReactNode {
-  if (!releaseType) {
-    return null;
-  }
-  if (releaseType.startsWith('Major')) {
-    return (
-      <span className={`${styles.pill} ${styles.pillDanger}`}>
-        {releaseType}
-      </span>
-    );
-  }
+function typeBadge(releaseType: ReleaseType): ReactNode {
   if (releaseType === 'Breaking') {
     return (
       <span className={`${styles.pill} ${styles.pillWarning}`}>Breaking</span>
@@ -172,24 +155,6 @@ function eventShortLabel(ev: CalendarEvent): string {
   return `${ev.version} ${ev.label}`;
 }
 
-function SelectCaret() {
-  return (
-    <svg
-      className={styles.selectCaret}
-      viewBox="0 0 16 16"
-      fill="none"
-      aria-hidden="true">
-      <path
-        d="M4 6l4 4 4-4"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
 function ExternalArrowIcon() {
   return (
     <svg
@@ -229,9 +194,6 @@ function ChevronIcon({direction = 'right'}: {direction?: 'left' | 'right'}) {
     </svg>
   );
 }
-
-const RELEASE_CREW_QA_TOOLTIP =
-  'Release Crew runs manual verification on RC0, RC1, and the Golden RC before publishing.';
 
 function TooltipBadge({
   tooltip,
@@ -287,7 +249,7 @@ function MilestoneStrip({
   flush?: boolean;
 }) {
   const actualCount = milestones.filter(m => m.isActual).length;
-  const projectedCount = milestones.length - actualCount;
+  const scheduledCount = milestones.length - actualCount;
 
   return (
     <div
@@ -297,11 +259,11 @@ function MilestoneStrip({
           <strong>{version}.x</strong> release timeline
         </span>
         <span>
-          {actualCount > 0 && projectedCount > 0
-            ? `${actualCount} published on GitHub · ${projectedCount} projected`
+          {actualCount > 0 && scheduledCount > 0
+            ? `${actualCount} published on GitHub · ${scheduledCount} scheduled`
             : actualCount > 0
               ? `${actualCount} published on GitHub`
-              : `${projectedCount} projected milestones`}
+              : `${scheduledCount} scheduled milestones`}
         </span>
       </div>
 
@@ -396,20 +358,10 @@ function DateCell({
   );
 }
 
-export default function ReleaseScheduleCalendar({
-  defaultFutureCount = 6,
-  defaultShowHistory = true,
-}: ReleaseScheduleCalendarProps): ReactNode {
-  const [futureCount, setFutureCount] = useState<number>(defaultFutureCount);
-  const [asOf, setAsOf] = useState<string>(SSR_DEFAULT_AS_OF);
+export default function ReleaseScheduleCalendar(): ReactNode {
+  const [today, setToday] = useState<string>(SSR_DEFAULT_TODAY);
   const [locale, setLocale] = useState<string | undefined>('en-US');
-  const [versioning, setVersioning] = useState<VersioningMode>('zero-x');
-  const [showHistory, setShowHistory] = useState<boolean>(defaultShowHistory);
-  const [rcWeeks, setRcWeeks] = useState<number>(5);
-  const [breakingMode, setBreakingMode] =
-    useState<BreakingCadenceMode>('alternating');
-  const [includePatch, setIncludePatch] = useState<boolean>(true);
-  const [showAdvanced, setShowAdvanced] = useState<boolean>(false);
+  const [showUnsupported, setShowUnsupported] = useState<boolean>(true);
 
   const [activeTab, setActiveTab] = useState<ActiveTab>('schedule');
   const [expandedVersions, setExpandedVersions] = useState<
@@ -417,8 +369,8 @@ export default function ReleaseScheduleCalendar({
   >({});
 
   const [calMode, setCalMode] = useState<CalendarMode>('year');
-  const [calYear, setCalYear] = useState<number>(2027);
-  const [calMonth, setCalMonth] = useState<number>(0);
+  const [calYear, setCalYear] = useState<number>(2026);
+  const [calMonth, setCalMonth] = useState<number>(11);
   const [calFilters, setCalFilters] = useState<Record<MilestoneKind, boolean>>({
     cut: true,
     rc: true,
@@ -430,20 +382,6 @@ export default function ReleaseScheduleCalendar({
   const [inspectSeq, setInspectSeq] = useState<number>(0);
   const inspectorRef = useRef<HTMLDivElement | null>(null);
 
-  function handleInspectVersion(version: string): void {
-    setSelectedVersion(version);
-    setInspectSeq(n => n + 1);
-  }
-
-  useEffect(() => {
-    if (selectedVersion && inspectSeq > 0) {
-      inspectorRef.current?.scrollIntoView({
-        behavior: 'smooth',
-        block: 'nearest',
-      });
-    }
-  }, [selectedVersion, inspectSeq]);
-
   const [exportFormat, setExportFormat] = useState<ExportFormat>('overview-md');
   const [icsOptions, setIcsOptions] = useState<IcsOptions>({
     cut: true,
@@ -451,7 +389,7 @@ export default function ReleaseScheduleCalendar({
     golden: true,
     stable: true,
     patch: false,
-    futureOnly: true,
+    upcomingOnly: true,
   });
   const [copyToast, setCopyToast] = useState<string>('');
   const [githubBySeries, setGithubBySeries] = useState<
@@ -462,9 +400,22 @@ export default function ReleaseScheduleCalendar({
 
   // Sync to the visitor's local date and locale after hydration to avoid SSR mismatch.
   useEffect(() => {
-    setAsOf(getLocalTodayISO());
+    const localToday = getLocalTodayISO();
+    setToday(localToday);
     setLocale(undefined);
+    const dt = parseISO(localToday);
+    setCalYear(dt.getUTCFullYear());
+    setCalMonth(dt.getUTCMonth());
   }, []);
+
+  useEffect(() => {
+    if (selectedVersion && inspectSeq > 0) {
+      inspectorRef.current?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'nearest',
+      });
+    }
+  }, [selectedVersion, inspectSeq]);
 
   // Fetch actual RC, stable, and patch tags from GitHub Releases (cached 15m).
   useEffect(() => {
@@ -535,40 +486,20 @@ export default function ReleaseScheduleCalendar({
     return () => controller.abort();
   }, []);
 
-  const scheduleOptions = useMemo(
-    () => ({
-      futureCount,
-      asOf,
-      versioning,
-      showHistory,
-      rcWeeks,
-      breakingMode,
-      includePatch,
-    }),
-    [
-      futureCount,
-      asOf,
-      versioning,
-      showHistory,
-      rcWeeks,
-      breakingMode,
-      includePatch,
-    ]
-  );
-
   const data: ScheduleResult = useMemo(
-    () => buildReleaseSchedule(scheduleOptions, githubBySeries),
-    [scheduleOptions, githubBySeries]
+    () => buildReleaseSchedule(today, githubBySeries, showUnsupported),
+    [today, githubBySeries, showUnsupported]
   );
 
   const kpis = useMemo(() => {
-    const nextRelease = data.allAsc.find(r => r.releaseDate > asOf) ?? null;
-    const nextCut = data.allAsc.find(r => r.branchCut > asOf) ?? null;
+    const nextRelease = data.allAsc.find(r => !r.released) ?? null;
+    const nextCut =
+      data.allAsc.find(r => !r.released && r.branchCut > today) ?? null;
     const supported = data.allAsc
       .filter(r => r.support === 'Active' || r.support === 'End of Cycle')
       .reverse();
     const prevCut =
-      data.allAsc.filter(r => r.branchCut <= asOf).slice(-1)[0] ?? null;
+      data.allAsc.filter(r => r.branchCut <= today).slice(-1)[0] ?? null;
 
     return {
       nextRelease,
@@ -582,7 +513,7 @@ export default function ReleaseScheduleCalendar({
         .filter(r => r.support === 'End of Cycle')
         .map(r => r.version),
     };
-  }, [data.allAsc, asOf]);
+  }, [data.allAsc, today]);
 
   const eventsByDate = useMemo(() => {
     const byDate = new Map<string, CalendarEvent[]>();
@@ -610,15 +541,15 @@ export default function ReleaseScheduleCalendar({
       case 'overview-md':
         return buildOverviewMarkdown(data);
       case 'rc-md':
-        return buildRcMarkdown(data, icsOptions.futureOnly);
+        return buildRcMarkdown(data, icsOptions.upcomingOnly);
       case 'ics':
-        return buildICS(data, asOf, icsOptions);
+        return buildICS(data, today, icsOptions);
       case 'csv':
         return buildCSV(data);
       case 'json':
-        return buildJSON(data, scheduleOptions);
+        return buildJSON(data);
     }
-  }, [exportFormat, data, scheduleOptions, asOf, icsOptions]);
+  }, [exportFormat, data, today, icsOptions]);
 
   const inspectedRelease = useMemo(
     () =>
@@ -641,8 +572,8 @@ export default function ReleaseScheduleCalendar({
         }
       }
     }
-    const minDt = parseISO(minIso || asOf);
-    const maxDt = parseISO(maxIso || asOf);
+    const minDt = parseISO(minIso || today);
+    const maxDt = parseISO(maxIso || today);
     const minYear = minDt.getUTCFullYear();
     const minMonth = minDt.getUTCMonth();
     const maxYear = maxDt.getUTCFullYear();
@@ -655,7 +586,7 @@ export default function ReleaseScheduleCalendar({
       minTotal: minYear * 12 + minMonth,
       maxTotal: maxYear * 12 + maxMonth,
     };
-  }, [data.visibleAsc, asOf]);
+  }, [data.visibleAsc, today]);
 
   useEffect(() => {
     const currentTotal = calYear * 12 + calMonth;
@@ -678,14 +609,9 @@ export default function ReleaseScheduleCalendar({
       ? calYear < calendarBounds.maxYear
       : calYear * 12 + calMonth < calendarBounds.maxTotal;
 
-  function handleReset(): void {
-    setFutureCount(defaultFutureCount);
-    setAsOf(getLocalTodayISO());
-    setVersioning('zero-x');
-    setShowHistory(defaultShowHistory);
-    setRcWeeks(5);
-    setBreakingMode('alternating');
-    setIncludePatch(true);
+  function handleInspectVersion(version: string): void {
+    setSelectedVersion(version);
+    setInspectSeq(n => n + 1);
   }
 
   function toggleRow(version: string): void {
@@ -719,8 +645,8 @@ export default function ReleaseScheduleCalendar({
     setCalMonth(nextTotal % 12);
   }
 
-  function jumpToAsOf(): void {
-    const dt = parseISO(asOf);
+  function jumpToToday(): void {
+    const dt = parseISO(today);
     const targetTotal = Math.max(
       calendarBounds.minTotal,
       Math.min(
@@ -781,243 +707,89 @@ export default function ReleaseScheduleCalendar({
     URL.revokeObjectURL(url);
   }
 
-  const showTypeCol = breakingMode !== 'none';
-  const tableColSpan = 5 + (showTypeCol ? 1 : 0);
+  const nextReleaseDays = kpis.nextRelease
+    ? diffDays(today, kpis.nextRelease.releaseDate)
+    : null;
+  const nextCutDays = kpis.nextCut
+    ? diffDays(today, kpis.nextCut.branchCut)
+    : null;
 
   return (
     <div className={styles.root}>
       {/* Summary KPIs */}
       <section className={styles.kpiGrid} aria-label="Release summary">
-        <div className="card">
-          <div className={styles.kpiBody}>
-            <span className={styles.kpiLabel}>Next Stable Release</span>
-            <span className={styles.kpiValue}>
-              {kpis.nextRelease ? `${kpis.nextRelease.version}.0` : '—'}
-            </span>
+        <div className={styles.kpiCard}>
+          <span className={styles.kpiLabel}>Next Stable Release</span>
+          <span className={styles.kpiValue}>
+            {kpis.nextRelease ? `${kpis.nextRelease.version}.0` : '—'}
+          </span>
+          <span className={styles.kpiSub}>
+            {kpis.nextRelease
+              ? `${formatPrettyDate(kpis.nextRelease.releaseDate, locale)}${
+                  nextReleaseDays !== null && nextReleaseDays >= 0
+                    ? ` (in ${nextReleaseDays}d)`
+                    : ''
+                }`
+              : '—'}
+          </span>
+          {kpis.nextRelease?.latestRc ? (
             <span className={styles.kpiSub}>
-              {kpis.nextRelease
-                ? `${formatPrettyDate(kpis.nextRelease.releaseDate, locale)} (in ${diffDays(asOf, kpis.nextRelease.releaseDate)}d)`
-                : '—'}
+              Latest RC:{' '}
+              <a
+                href={kpis.nextRelease.latestRc.url}
+                target="_blank"
+                rel="noopener noreferrer">
+                {kpis.nextRelease.latestRc.tag}
+                <ExternalArrowIcon />
+              </a>{' '}
+              ({formatPrettyDate(kpis.nextRelease.latestRc.date, locale)})
             </span>
-            {kpis.nextRelease?.latestRc ? (
-              <span className={styles.kpiSub}>
-                Latest RC:{' '}
-                <a
-                  href={kpis.nextRelease.latestRc.url}
-                  target="_blank"
-                  rel="noopener noreferrer">
-                  {kpis.nextRelease.latestRc.tag}
-                  <ExternalArrowIcon />
-                </a>{' '}
-                ({formatPrettyDate(kpis.nextRelease.latestRc.date, locale)})
-              </span>
-            ) : null}
-          </div>
-        </div>
-
-        <div className="card">
-          <div className={styles.kpiBody}>
-            <span className={styles.kpiLabel}>Next Branch Cut (RC0)</span>
-            <span className={styles.kpiValue}>
-              {kpis.nextCut ? `${kpis.nextCut.version}.0-rc.0` : '—'}
-            </span>
-            <span className={styles.kpiSub}>
-              {kpis.nextCut
-                ? `${formatPrettyDate(kpis.nextCut.branchCut, locale)} (in ${diffDays(asOf, kpis.nextCut.branchCut)}d)`
-                : '—'}
-            </span>
-          </div>
-        </div>
-
-        <div className="card">
-          <div className={styles.kpiBody}>
-            <span className={styles.kpiLabel}>Supported Series (3)</span>
-            <span className={styles.kpiValue}>
-              {kpis.supported.length > 0
-                ? kpis.supported.map(r => r.version).join(' · ')
-                : '—'}
-            </span>
-            <span className={styles.kpiSub}>
-              {kpis.activeVersions.length > 0
-                ? `${kpis.activeVersions.join(', ')} Active`
-                : ''}
-              {kpis.eocVersions.length > 0
-                ? ` · ${kpis.eocVersions.join(', ')} EoC`
-                : ''}
-            </span>
-          </div>
-        </div>
-
-        <div className="card">
-          <div className={styles.kpiBody}>
-            <span className={styles.kpiLabel}>Current Window on main</span>
-            <span className={styles.kpiValue}>
-              {kpis.nextCut?.releaseType || 'Active development'}
-            </span>
-            <span className={styles.kpiSub}>
-              {kpis.prevCut && kpis.nextCut
-                ? `${formatShortDate(kpis.prevCut.branchCut, locale)} → ${formatShortDate(kpis.nextCut.branchCut, locale)} (for ${kpis.nextCut.version}.x)`
-                : '—'}
-            </span>
-          </div>
-        </div>
-      </section>
-
-      {/* Controls */}
-      <section className="card" aria-label="Schedule generator controls">
-        <div className="card__body">
-          <div className={styles.controlsRow}>
-            <div className={styles.field}>
-              <label className={styles.fieldLabel} htmlFor="rn-cal-count">
-                Future versions
-              </label>
-              <div className={styles.selectWrap}>
-                <select
-                  id="rn-cal-count"
-                  className={styles.select}
-                  value={futureCount}
-                  onChange={e => setFutureCount(Number(e.target.value))}>
-                  <option value={4}>4 releases (~8 months)</option>
-                  <option value={6}>6 releases (1 year)</option>
-                  <option value={12}>12 releases (2 years)</option>
-                  <option value={18}>18 releases (3 years)</option>
-                  <option value={24}>24 releases (4 years)</option>
-                </select>
-                <SelectCaret />
-              </div>
-            </div>
-
-            <div className={styles.field}>
-              <label className={styles.fieldLabel} htmlFor="rn-cal-asof">
-                Support status as of
-              </label>
-              <input
-                id="rn-cal-asof"
-                type="date"
-                className={styles.dateInput}
-                value={asOf}
-                onChange={e => {
-                  if (e.target.value) {
-                    setAsOf(e.target.value);
-                  }
-                }}
-              />
-            </div>
-
-            <div className={styles.field}>
-              <label className={styles.fieldLabel} htmlFor="rn-cal-versioning">
-                Version numbering
-              </label>
-              <div className={styles.selectWrap}>
-                <select
-                  id="rn-cal-versioning"
-                  className={styles.select}
-                  value={versioning}
-                  onChange={e =>
-                    setVersioning(e.target.value as VersioningMode)
-                  }>
-                  <option value="zero-x">0.x series (0.89, 0.90, 0.91…)</option>
-                  <option value="semver-1-2027">
-                    Semver 1.0+ from Q2 2027 (RFC)
-                  </option>
-                </select>
-                <SelectCaret />
-              </div>
-            </div>
-
-            <div className={styles.field}>
-              <span className={styles.fieldLabel}>History</span>
-              <div className={styles.fieldInline}>
-                <label className={styles.checkboxLabel}>
-                  <input
-                    type="checkbox"
-                    checked={showHistory}
-                    onChange={e => setShowHistory(e.target.checked)}
-                  />
-                  Show published (0.77–0.88)
-                </label>
-              </div>
-            </div>
-
-            <div className={styles.spacer} />
-
-            <button
-              type="button"
-              className="button button--secondary button--outline"
-              aria-expanded={showAdvanced}
-              onClick={() => setShowAdvanced(prev => !prev)}>
-              Cadence options
-            </button>
-          </div>
-
-          {showAdvanced ? (
-            <div className={styles.advancedPanel}>
-              <div className={styles.field}>
-                <label className={styles.fieldLabel} htmlFor="rn-cal-rc-weeks">
-                  RC stabilization window
-                </label>
-                <div className={styles.selectWrap}>
-                  <select
-                    id="rn-cal-rc-weeks"
-                    className={styles.select}
-                    value={rcWeeks}
-                    onChange={e => setRcWeeks(Number(e.target.value))}>
-                    <option value={4}>4 weeks (RC0–RC3 → Stable)</option>
-                    <option value={5}>5 weeks (RC0–RC4 Golden → Stable)</option>
-                    <option value={6}>6 weeks (RC0–RC5 → Stable)</option>
-                  </select>
-                  <SelectCaret />
-                </div>
-              </div>
-
-              <div className={styles.field}>
-                <label
-                  className={styles.fieldLabel}
-                  htmlFor="rn-cal-breaking-mode">
-                  Breaking cadence
-                </label>
-                <div className={styles.selectWrap}>
-                  <select
-                    id="rn-cal-breaking-mode"
-                    className={styles.select}
-                    value={breakingMode}
-                    onChange={e =>
-                      setBreakingMode(e.target.value as BreakingCadenceMode)
-                    }>
-                    <option value="alternating">
-                      Alternating Breaking / Non-breaking
-                    </option>
-                    <option value="major-2x">
-                      1 Breaking + 2 Non-breaking (2/yr)
-                    </option>
-                    <option value="none">Hide breaking labels</option>
-                  </select>
-                  <SelectCaret />
-                </div>
-              </div>
-
-              <div className={styles.field}>
-                <span className={styles.fieldLabel}>First patch (.1)</span>
-                <div className={styles.fieldInline}>
-                  <label className={styles.checkboxLabel}>
-                    <input
-                      type="checkbox"
-                      checked={includePatch}
-                      onChange={e => setIncludePatch(e.target.checked)}
-                    />
-                    Include .1 (+1 week)
-                  </label>
-                </div>
-              </div>
-
-              <button
-                type="button"
-                className="button button--secondary button--outline button--sm"
-                onClick={handleReset}>
-                Reset defaults
-              </button>
-            </div>
           ) : null}
+        </div>
+
+        <div className={styles.kpiCard}>
+          <span className={styles.kpiLabel}>Next Branch Cut (RC0)</span>
+          <span className={styles.kpiValue}>
+            {kpis.nextCut ? `${kpis.nextCut.version}.0-rc.0` : '—'}
+          </span>
+          <span className={styles.kpiSub}>
+            {kpis.nextCut
+              ? `${formatPrettyDate(kpis.nextCut.branchCut, locale)}${
+                  nextCutDays !== null && nextCutDays >= 0
+                    ? ` (in ${nextCutDays}d)`
+                    : ''
+                }`
+              : '—'}
+          </span>
+        </div>
+
+        <div className={styles.kpiCard}>
+          <span className={styles.kpiLabel}>Supported Series (3)</span>
+          <span className={styles.kpiValue}>
+            {kpis.supported.length > 0
+              ? kpis.supported.map(r => r.version).join(' · ')
+              : '—'}
+          </span>
+          <span className={styles.kpiSub}>
+            {kpis.activeVersions.length > 0
+              ? `${kpis.activeVersions.join(', ')} Active`
+              : ''}
+            {kpis.eocVersions.length > 0
+              ? ` · ${kpis.eocVersions.join(', ')} EoC`
+              : ''}
+          </span>
+        </div>
+
+        <div className={styles.kpiCard}>
+          <span className={styles.kpiLabel}>Current Window on main</span>
+          <span className={styles.kpiValue}>
+            {kpis.nextCut?.releaseType || 'Active development'}
+          </span>
+          <span className={styles.kpiSub}>
+            {kpis.prevCut && kpis.nextCut
+              ? `${formatShortDate(kpis.prevCut.branchCut, locale)} → ${formatShortDate(kpis.nextCut.branchCut, locale)} (for ${kpis.nextCut.version}.x)`
+              : '—'}
+          </span>
         </div>
       </section>
 
@@ -1048,39 +820,50 @@ export default function ReleaseScheduleCalendar({
             ))}
           </div>
 
-          <div className={styles.syncBar}>
-            <span
-              className={`${styles.syncDot} ${
-                githubSync === 'loading'
-                  ? styles.syncDotPending
-                  : githubSync === 'error'
-                    ? styles.syncDotOffline
-                    : ''
-              }`}
-            />
-            {githubSync === 'synced' ? (
-              <a
-                href={GITHUB_RELEASES_PAGE_URL}
-                target="_blank"
-                rel="noopener noreferrer">
-                GitHub Releases synced ({githubTagCount} tags)
-                <ExternalArrowIcon />
-              </a>
-            ) : githubSync === 'loading' ? (
-              <span>Syncing GitHub Releases…</span>
-            ) : (
-              <a
-                href={GITHUB_RELEASES_PAGE_URL}
-                target="_blank"
-                rel="noopener noreferrer">
-                GitHub Releases
-                <ExternalArrowIcon />
-              </a>
-            )}
+          <div className={styles.tabsRight}>
+            <label className={styles.checkboxLabel}>
+              <input
+                type="checkbox"
+                checked={showUnsupported}
+                onChange={e => setShowUnsupported(e.target.checked)}
+              />
+              Show unsupported
+            </label>
+
+            <div className={styles.syncBar}>
+              <span
+                className={`${styles.syncDot} ${
+                  githubSync === 'loading'
+                    ? styles.syncDotPending
+                    : githubSync === 'error'
+                      ? styles.syncDotOffline
+                      : ''
+                }`}
+              />
+              {githubSync === 'synced' ? (
+                <a
+                  href={GITHUB_RELEASES_PAGE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer">
+                  GitHub Releases synced ({githubTagCount} tags)
+                  <ExternalArrowIcon />
+                </a>
+              ) : githubSync === 'loading' ? (
+                <span>Syncing GitHub Releases…</span>
+              ) : (
+                <a
+                  href={GITHUB_RELEASES_PAGE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer">
+                  GitHub Releases
+                  <ExternalArrowIcon />
+                </a>
+              )}
+            </div>
           </div>
         </div>
 
-        {/* View 1: Schedule Table (reuses site's .releases-schedule-table + .table-wrapper) */}
+        {/* View 1: Schedule Table */}
         {activeTab === 'schedule' ? (
           <div className="releases-schedule-table">
             <div className="table-wrapper">
@@ -1088,7 +871,7 @@ export default function ReleaseScheduleCalendar({
                 <thead>
                   <tr>
                     <th>Version</th>
-                    {showTypeCol ? <th>Type</th> : null}
+                    <th>Type</th>
                     <th>Branch Cut</th>
                     <th>Latest / Golden RC</th>
                     <th>Release (.0)</th>
@@ -1114,7 +897,7 @@ export default function ReleaseScheduleCalendar({
                                   {r.version}.x
                                 </span>
                                 <span className={styles.inlineLinks}>
-                                  {r.source === 'published' ? (
+                                  {r.released ? (
                                     <>
                                       {r.blog ? (
                                         <Link
@@ -1144,18 +927,14 @@ export default function ReleaseScheduleCalendar({
                                       GitHub RCs
                                       <ExternalArrowIcon />
                                     </a>
-                                  ) : r.source === 'overview-future' ? (
-                                    <span>Scheduled</span>
                                   ) : (
-                                    <span>Projected</span>
+                                    <span>Scheduled</span>
                                   )}
                                 </span>
                               </div>
                             </div>
                           </td>
-                          {showTypeCol ? (
-                            <td>{typeBadge(r.releaseType)}</td>
-                          ) : null}
+                          <td>{typeBadge(r.releaseType)}</td>
                           <td>
                             <DateCell
                               iso={r.branchCut}
@@ -1175,7 +954,7 @@ export default function ReleaseScheduleCalendar({
                                 linkHref={r.latestRc.url}
                                 linkLabel={r.latestRc.tag}
                               />
-                            ) : r.source === 'published' ? (
+                            ) : r.released ? (
                               <span className={styles.kpiSub}>—</span>
                             ) : (
                               <DateCell iso={r.goldenDate} locale={locale} />
@@ -1207,9 +986,7 @@ export default function ReleaseScheduleCalendar({
                         </tr>
                         {isExpanded ? (
                           <tr>
-                            <td
-                              colSpan={tableColSpan}
-                              className={styles.detailCell}>
+                            <td colSpan={6} className={styles.detailCell}>
                               <MilestoneStrip
                                 version={r.version}
                                 milestones={r.milestones}
@@ -1234,7 +1011,7 @@ export default function ReleaseScheduleCalendar({
               <div className={styles.calNav}>
                 <button
                   type="button"
-                  className="button button--secondary button--outline button--sm"
+                  className={`${styles.btn} ${styles.btnIcon}`}
                   aria-label="Previous"
                   disabled={!canGoPrev}
                   onClick={() => stepCalendar(-1)}>
@@ -1247,7 +1024,7 @@ export default function ReleaseScheduleCalendar({
                 </span>
                 <button
                   type="button"
-                  className="button button--secondary button--outline button--sm"
+                  className={`${styles.btn} ${styles.btnIcon}`}
                   aria-label="Next"
                   disabled={!canGoNext}
                   onClick={() => stepCalendar(1)}>
@@ -1255,20 +1032,20 @@ export default function ReleaseScheduleCalendar({
                 </button>
                 <button
                   type="button"
-                  className="button button--secondary button--outline button--sm"
-                  onClick={jumpToAsOf}>
+                  className={styles.btn}
+                  onClick={jumpToToday}>
                   Today
                 </button>
-                <div className="button-group">
+                <div className={styles.btnGroup}>
                   <button
                     type="button"
-                    className={`button button--sm ${calMode === 'year' ? 'button--primary' : 'button--secondary button--outline'}`}
+                    className={`${styles.btn} ${calMode === 'year' ? styles.btnPrimary : ''}`}
                     onClick={() => setCalMode('year')}>
                     Year
                   </button>
                   <button
                     type="button"
-                    className={`button button--sm ${calMode === 'month' ? 'button--primary' : 'button--secondary button--outline'}`}
+                    className={`${styles.btn} ${calMode === 'month' ? styles.btnPrimary : ''}`}
                     onClick={() => setCalMode('month')}>
                     Month
                   </button>
@@ -1282,14 +1059,14 @@ export default function ReleaseScheduleCalendar({
                     ['rc', 'RC1–RC3'],
                     ['golden', 'Golden RC'],
                     ['stable', 'Stable (.0)'],
-                    ['patch', 'Patch (.1)'],
+                    ['patch', 'Patch (.1+)'],
                   ] as const
                 ).map(([kind, label]) => (
                   <button
                     key={kind}
                     type="button"
                     aria-pressed={calFilters[kind]}
-                    className={`button button--sm ${calFilters[kind] ? 'button--primary' : 'button--secondary button--outline'} ${styles.filterChip}`}
+                    className={`${styles.filterChip} ${calFilters[kind] ? styles.filterChipActive : ''}`}
                     onClick={() => toggleFilter(kind)}>
                     <span
                       className={`${styles.dot} ${dotClassForKind(kind)}`}
@@ -1303,7 +1080,7 @@ export default function ReleaseScheduleCalendar({
             {calMode === 'year' ? (
               <YearGrid
                 year={calYear}
-                asOf={asOf}
+                today={today}
                 locale={locale}
                 minTotal={calendarBounds.minTotal}
                 maxTotal={calendarBounds.maxTotal}
@@ -1318,7 +1095,7 @@ export default function ReleaseScheduleCalendar({
               <MonthGrid
                 year={calYear}
                 month0={calMonth}
-                asOf={asOf}
+                today={today}
                 eventsByDate={eventsByDate}
                 onInspectVersion={handleInspectVersion}
               />
@@ -1334,7 +1111,7 @@ export default function ReleaseScheduleCalendar({
                   </span>
                   <button
                     type="button"
-                    className="button button--secondary button--outline button--sm"
+                    className={styles.btn}
                     onClick={() => setSelectedVersion(null)}>
                     Close
                   </button>
@@ -1352,14 +1129,21 @@ export default function ReleaseScheduleCalendar({
 
         {/* View 3: Support Timeline */}
         {activeTab === 'timeline' ? (
-          <SupportTimeline rows={data.visibleAsc} asOf={asOf} locale={locale} />
+          <SupportTimeline
+            rows={data.visibleAsc}
+            today={today}
+            locale={locale}
+          />
         ) : null}
 
         {/* View 4: Export / Copy */}
         {activeTab === 'export' ? (
           <div>
             <div className={styles.exportToolbar}>
-              <div className="button-group" role="tablist" aria-label="Formats">
+              <div
+                className={styles.btnGroup}
+                role="tablist"
+                aria-label="Formats">
                 {(
                   [
                     ['overview-md', 'reactnative.dev MD'],
@@ -1374,7 +1158,7 @@ export default function ReleaseScheduleCalendar({
                     type="button"
                     role="tab"
                     aria-selected={exportFormat === fmt}
-                    className={`button button--sm ${exportFormat === fmt ? 'button--primary' : 'button--secondary button--outline'}`}
+                    className={`${styles.btn} ${exportFormat === fmt ? styles.btnPrimary : ''}`}
                     onClick={() => setExportFormat(fmt)}>
                     {label}
                   </button>
@@ -1389,7 +1173,7 @@ export default function ReleaseScheduleCalendar({
                 ) : null}
                 <button
                   type="button"
-                  className="button button--primary button--sm"
+                  className={`${styles.btn} ${styles.btnPrimary}`}
                   onClick={() => {
                     void handleCopy();
                   }}>
@@ -1397,7 +1181,7 @@ export default function ReleaseScheduleCalendar({
                 </button>
                 <button
                   type="button"
-                  className="button button--secondary button--outline button--sm"
+                  className={styles.btn}
                   onClick={handleDownload}>
                   Download
                 </button>
@@ -1414,7 +1198,7 @@ export default function ReleaseScheduleCalendar({
                         ['rc', 'Intermediate RCs'],
                         ['golden', 'Golden RC'],
                         ['stable', 'Stable Releases (.0)'],
-                        ['patch', 'First Patch (.1)'],
+                        ['patch', 'Patches (.1+)'],
                       ] as const
                     ).map(([key, label]) => (
                       <label key={key} className={styles.checkboxLabel}>
@@ -1436,15 +1220,15 @@ export default function ReleaseScheduleCalendar({
                 <label className={styles.checkboxLabel}>
                   <input
                     type="checkbox"
-                    checked={icsOptions.futureOnly}
+                    checked={icsOptions.upcomingOnly}
                     onChange={e =>
                       setIcsOptions(prev => ({
                         ...prev,
-                        futureOnly: e.target.checked,
+                        upcomingOnly: e.target.checked,
                       }))
                     }
                   />
-                  Future releases only
+                  Upcoming releases only
                 </label>
               </div>
             ) : null}
@@ -1461,7 +1245,7 @@ export default function ReleaseScheduleCalendar({
 
 function YearGrid({
   year,
-  asOf,
+  today,
   locale,
   minTotal,
   maxTotal,
@@ -1470,7 +1254,7 @@ function YearGrid({
   onInspectVersion,
 }: {
   year: number;
-  asOf: string;
+  today: string;
   locale: string | undefined;
   minTotal: number;
   maxTotal: number;
@@ -1515,7 +1299,7 @@ function YearGrid({
         for (let day = 1; day <= daysInMonth; day++) {
           const iso = `${year}-${String(month0 + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
           const evs = eventsByDate.get(iso) ?? [];
-          const isToday = iso === asOf;
+          const isToday = iso === today;
 
           if (evs.length > 0) {
             const top =
@@ -1592,13 +1376,13 @@ function YearGrid({
 function MonthGrid({
   year,
   month0,
-  asOf,
+  today,
   eventsByDate,
   onInspectVersion,
 }: {
   year: number;
   month0: number;
-  asOf: string;
+  today: string;
   eventsByDate: Map<string, CalendarEvent[]>;
   onInspectVersion: (version: string) => void;
 }) {
@@ -1636,7 +1420,7 @@ function MonthGrid({
     }
 
     const iso = `${cellYear}-${String(cellMonth0 + 1).padStart(2, '0')}-${String(dayNum).padStart(2, '0')}`;
-    const isToday = iso === asOf;
+    const isToday = iso === today;
     const evs = eventsByDate.get(iso) ?? [];
 
     cells.push(
@@ -1645,7 +1429,7 @@ function MonthGrid({
         className={`${styles.dayCell} ${isOutside ? styles.dayOutside : ''} ${isToday ? styles.dayToday : ''}`}>
         <div className={styles.dayHeader}>
           <span>{dayNum}</span>
-          {isToday ? <span className={styles.todayPip}>As of</span> : null}
+          {isToday ? <span className={styles.todayPip}>Today</span> : null}
         </div>
         {evs.map(ev => (
           <button
@@ -1676,11 +1460,11 @@ function MonthGrid({
 
 function SupportTimeline({
   rows,
-  asOf,
+  today,
   locale,
 }: {
   rows: ScheduledRelease[];
-  asOf: string;
+  today: string;
   locale: string | undefined;
 }) {
   if (rows.length === 0) {
@@ -1689,7 +1473,7 @@ function SupportTimeline({
 
   const minDate = rows[0].branchCut;
   const lastRow = rows[rows.length - 1];
-  const maxDate = lastRow.eolDate ?? addDays(lastRow.releaseDate, 180);
+  const maxDate = addDays(lastRow.releaseDate, 45);
   const totalSpan = Math.max(1, diffDays(minDate, maxDate));
 
   const pct = (iso: string): number => {
@@ -1714,8 +1498,8 @@ function SupportTimeline({
     }
   }
 
-  const asOfLeft = pct(asOf);
-  const showAsOf = asOf >= minDate && asOf <= maxDate;
+  const todayLeft = pct(today);
+  const showToday = today >= minDate && today <= maxDate;
 
   return (
     <div>
@@ -1747,11 +1531,11 @@ function SupportTimeline({
                   {t.label}
                 </span>
               ))}
-              {showAsOf ? (
+              {showToday ? (
                 <span
                   className={styles.timelineNowLabel}
-                  style={{left: `${asOfLeft.toFixed(2)}%`}}>
-                  As of {formatPrettyDate(asOf, locale)}
+                  style={{left: `${todayLeft.toFixed(2)}%`}}>
+                  Today · {formatPrettyDate(today, locale)}
                 </span>
               ) : null}
             </div>
@@ -1760,12 +1544,15 @@ function SupportTimeline({
           {[...rows].reverse().map(r => {
             const rcStart = pct(r.branchCut);
             const relStart = pct(r.releaseDate);
-            const eocStart = r.eocDate ? pct(r.eocDate) : relStart;
-            const eolStart = r.eolDate ? pct(r.eolDate) : eocStart;
+            const eocStart = r.eocDate ? pct(r.eocDate) : null;
+            const eolStart = r.eolDate ? pct(r.eolDate) : null;
 
             const rcW = Math.max(0.8, relStart - rcStart);
-            const activeW = Math.max(0.8, eocStart - relStart);
-            const eocW = Math.max(0.8, eolStart - eocStart);
+            const activeEnd = eocStart ?? 100;
+            const activeW = Math.max(0.8, activeEnd - relStart);
+            const eocEnd = eolStart ?? 100;
+            const eocW =
+              eocStart !== null ? Math.max(0.8, eocEnd - eocStart) : 0;
 
             return (
               <div key={r.version} className={styles.timelineRow}>
@@ -1786,22 +1573,24 @@ function SupportTimeline({
                       left: `${relStart.toFixed(2)}%`,
                       width: `${activeW.toFixed(2)}%`,
                     }}
-                    title={`${r.version} Active: ${formatPrettyDate(r.releaseDate, locale)} → ${formatPrettyDate(r.eocDate, locale)}`}>
+                    title={`${r.version} Active: ${formatPrettyDate(r.releaseDate, locale)}${r.eocDate ? ` → ${formatPrettyDate(r.eocDate, locale)}` : ' onwards'}`}>
                     Active
                   </div>
-                  <div
-                    className={`${styles.timelineSeg} ${styles.segEoc}`}
-                    style={{
-                      left: `${eocStart.toFixed(2)}%`,
-                      width: `${eocW.toFixed(2)}%`,
-                    }}
-                    title={`${r.version} End of Cycle: ${formatPrettyDate(r.eocDate, locale)} → ${formatPrettyDate(r.eolDate, locale)}`}>
-                    EoC
-                  </div>
-                  {showAsOf ? (
+                  {eocStart !== null ? (
+                    <div
+                      className={`${styles.timelineSeg} ${styles.segEoc}`}
+                      style={{
+                        left: `${eocStart.toFixed(2)}%`,
+                        width: `${eocW.toFixed(2)}%`,
+                      }}
+                      title={`${r.version} End of Cycle: ${formatPrettyDate(r.eocDate, locale)}${r.eolDate ? ` → ${formatPrettyDate(r.eolDate, locale)}` : ' onwards'}`}>
+                      EoC
+                    </div>
+                  ) : null}
+                  {showToday ? (
                     <div
                       className={styles.timelineNow}
-                      style={{left: `${asOfLeft.toFixed(2)}%`}}
+                      style={{left: `${todayLeft.toFixed(2)}%`}}
                     />
                   ) : null}
                 </div>
