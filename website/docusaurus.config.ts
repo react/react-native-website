@@ -14,6 +14,7 @@ import users from './showcase.json';
 import versions from './versions.json';
 import prismThemeDark from './core/PrismThemeDark';
 import prismThemeLight from './core/PrismThemeLight';
+import releaseDatesPlugin from './plugins/releaseDates';
 
 import remarkSnackPlayer from '@react-native-website/remark-snackplayer';
 import remarkCodeblockLanguageTitle from '@react-native-website/remark-codeblock-language-as-title';
@@ -223,6 +224,7 @@ const config: Config = {
   ],
   plugins: [
     'docusaurus-plugin-sass',
+    releaseDatesPlugin,
     function disableExpensiveBundlerOptimizationPlugin() {
       return {
         name: 'disable-expensive-bundler-optimizations',
