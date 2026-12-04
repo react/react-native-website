@@ -32,8 +32,10 @@ import {
   formatPrettyDate,
   formatShortDate,
   getLocalTodayISO,
+  mergeGitHubReleases,
   parseGitHubReleases,
   parseISO,
+  snapshotToGitHubReleases,
   type GitHubReleaseApiItem,
   type GitHubSeriesData,
   type IcsOptions,
@@ -43,6 +45,7 @@ import {
   type ScheduleResult,
   type ScheduledRelease,
 } from './releaseSchedule';
+import githubReleaseDates from './githubReleaseDates.json';
 import styles from './ReleaseScheduleCalendar.module.css';
 
 type ActiveTab = 'schedule' | 'calendar' | 'timeline' | 'export';
@@ -60,6 +63,19 @@ interface CalendarEvent {
 
 const GITHUB_CACHE_KEY = 'rn-release-schedule-gh-v1';
 const GITHUB_CACHE_TTL_MS = 15 * 60 * 1000;
+
+// Committed snapshot of historical release dates, so past RCs render with
+// their actual dates during SSR and when the live GitHub fetch fails.
+const SNAPSHOT_ITEMS = snapshotToGitHubReleases(githubReleaseDates);
+const SNAPSHOT_BY_SERIES = parseGitHubReleases(SNAPSHOT_ITEMS);
+
+function countTags(bySeries: Map<string, GitHubSeriesData>): number {
+  let count = 0;
+  for (const s of bySeries.values()) {
+    count += s.rcs.length + (s.stable ? 1 : 0) + s.patches.length;
+  }
+  return count;
+}
 
 const RELEASE_CREW_QA_TOOLTIP =
   'Release Crew runs manual verification on RC0, RC1, and the Golden RC before publishing.';
@@ -392,11 +408,12 @@ export default function ReleaseScheduleCalendar(): ReactNode {
     upcomingOnly: true,
   });
   const [copyToast, setCopyToast] = useState<string>('');
-  const [githubBySeries, setGithubBySeries] = useState<
-    Map<string, GitHubSeriesData> | undefined
-  >(undefined);
+  const [githubBySeries, setGithubBySeries] =
+    useState<Map<string, GitHubSeriesData>>(SNAPSHOT_BY_SERIES);
   const [githubSync, setGithubSync] = useState<GitHubSyncState>('idle');
-  const [githubTagCount, setGithubTagCount] = useState<number>(0);
+  const [githubTagCount, setGithubTagCount] = useState<number>(() =>
+    countTags(SNAPSHOT_BY_SERIES)
+  );
 
   // Sync to the visitor's local date and locale after hydration to avoid SSR mismatch.
   useEffect(() => {
@@ -422,13 +439,13 @@ export default function ReleaseScheduleCalendar(): ReactNode {
     const controller = new AbortController();
 
     const applyItems = (items: GitHubReleaseApiItem[]) => {
-      const parsed = parseGitHubReleases(items);
-      let count = 0;
-      for (const s of parsed.values()) {
-        count += s.rcs.length + (s.stable ? 1 : 0) + s.patches.length;
-      }
+      // Live rows win over the committed snapshot for the same tag, and the
+      // snapshot fills in older series that fall outside the live page.
+      const parsed = parseGitHubReleases(
+        mergeGitHubReleases(SNAPSHOT_ITEMS, items)
+      );
       setGithubBySeries(parsed);
-      setGithubTagCount(count);
+      setGithubTagCount(countTags(parsed));
       setGithubSync('synced');
     };
 

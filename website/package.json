@@ -32,6 +32,7 @@
     "ci:lint": "yarn lint && yarn lint:styles && yarn lint:examples && yarn lint:markdown:images && prettier --check src/**/*.scss",
     "pwa:generate": "npx pwa-asset-generator ./static/img/header_logo.svg ./static/img/pwa --padding '40px' --background 'rgb(32, 35, 42)' --icon-only --opaque true",
     "update-redirects": "node ../scripts/src/update-redirects.ts",
+    "update-release-dates": "node ../scripts/src/update-release-dates.ts",
     "build:vercel": "docusaurus build",
     "build:vercel:fast": "VERCEL=1 VERCEL_ENV=preview docusaurus build",
     "deploy:vercel": "vercel",
