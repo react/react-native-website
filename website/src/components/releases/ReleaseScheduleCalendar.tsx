@@ -6,6 +6,7 @@
  */
 
 import Link from '@docusaurus/Link';
+import {usePluginData} from '@docusaurus/useGlobalData';
 import {
   Fragment,
   useEffect,
@@ -35,7 +36,7 @@ import {
   mergeGitHubReleases,
   parseGitHubReleases,
   parseISO,
-  snapshotToGitHubReleases,
+  releaseDatesToGitHubReleases,
   type GitHubReleaseApiItem,
   type GitHubSeriesData,
   type IcsOptions,
@@ -45,7 +46,6 @@ import {
   type ScheduleResult,
   type ScheduledRelease,
 } from './releaseSchedule';
-import githubReleaseDates from './githubReleaseDates.json';
 import styles from './ReleaseScheduleCalendar.module.css';
 
 type ActiveTab = 'schedule' | 'calendar' | 'timeline' | 'export';
@@ -63,11 +63,6 @@ interface CalendarEvent {
 
 const GITHUB_CACHE_KEY = 'rn-release-schedule-gh-v1';
 const GITHUB_CACHE_TTL_MS = 15 * 60 * 1000;
-
-// Committed snapshot of historical release dates, so past RCs render with
-// their actual dates during SSR and when the live GitHub fetch fails.
-const SNAPSHOT_ITEMS = snapshotToGitHubReleases(githubReleaseDates);
-const SNAPSHOT_BY_SERIES = parseGitHubReleases(SNAPSHOT_ITEMS);
 
 function countTags(bySeries: Map<string, GitHubSeriesData>): number {
   let count = 0;
@@ -375,6 +370,15 @@ function DateCell({
 }
 
 export default function ReleaseScheduleCalendar(): ReactNode {
+  // RC, .0 and patch dates fetched from GitHub Releases at build time by the
+  // `release-dates` plugin, so past milestones render with actual dates
+  // during SSR and even when the live GitHub fetch below fails.
+  const buildTimeDates = usePluginData('release-dates') as
+    Readonly<Record<string, string>> | undefined;
+  const buildTimeItems = useMemo(
+    () => releaseDatesToGitHubReleases(buildTimeDates ?? {}),
+    [buildTimeDates]
+  );
   const [today, setToday] = useState<string>(SSR_DEFAULT_TODAY);
   const [locale, setLocale] = useState<string | undefined>('en-US');
   const [showUnsupported, setShowUnsupported] = useState<boolean>(true);
@@ -408,11 +412,12 @@ export default function ReleaseScheduleCalendar(): ReactNode {
     upcomingOnly: true,
   });
   const [copyToast, setCopyToast] = useState<string>('');
-  const [githubBySeries, setGithubBySeries] =
-    useState<Map<string, GitHubSeriesData>>(SNAPSHOT_BY_SERIES);
+  const [githubBySeries, setGithubBySeries] = useState<
+    Map<string, GitHubSeriesData>
+  >(() => parseGitHubReleases(buildTimeItems));
   const [githubSync, setGithubSync] = useState<GitHubSyncState>('idle');
   const [githubTagCount, setGithubTagCount] = useState<number>(() =>
-    countTags(SNAPSHOT_BY_SERIES)
+    countTags(parseGitHubReleases(buildTimeItems))
   );
 
   // Sync to the visitor's local date and locale after hydration to avoid SSR mismatch.
@@ -439,10 +444,10 @@ export default function ReleaseScheduleCalendar(): ReactNode {
     const controller = new AbortController();
 
     const applyItems = (items: GitHubReleaseApiItem[]) => {
-      // Live rows win over the committed snapshot for the same tag, and the
-      // snapshot fills in older series that fall outside the live page.
+      // Live rows win over build-time rows for the same tag, and build-time
+      // rows fill in older series that fall outside the live page.
       const parsed = parseGitHubReleases(
-        mergeGitHubReleases(SNAPSHOT_ITEMS, items)
+        mergeGitHubReleases(buildTimeItems, items)
       );
       setGithubBySeries(parsed);
       setGithubTagCount(countTags(parsed));
@@ -501,7 +506,7 @@ export default function ReleaseScheduleCalendar(): ReactNode {
       });
 
     return () => controller.abort();
-  }, []);
+  }, [buildTimeItems]);
 
   const data: ScheduleResult = useMemo(
     () => buildReleaseSchedule(today, githubBySeries, showUnsupported),
