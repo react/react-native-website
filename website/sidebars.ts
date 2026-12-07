@@ -206,6 +206,7 @@ export default {
       'devsettings',
       'dimensions',
       'easing',
+      'flushsync',
       'i18nmanager',
       'keyboard',
       'layoutanimation',
