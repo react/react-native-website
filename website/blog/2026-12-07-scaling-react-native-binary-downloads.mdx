@@ -7,7 +7,7 @@ date: 2026-12-07
 
 import ThemedImage from '@theme/ThemedImage';
 
-We're introducing a caching proxy at `repo.reactnative.dev` to help distribute React Native's precompiled binaries. Working with Sonatype and with support from the React Foundation, we're changing how these downloads are delivered as demand grows. The proxy is already serving over 220 TB of data and handling more than 12 million requests a week.
+We're introducing a caching proxy at `repo.reactnative.dev` to help distribute React Native's precompiled binaries. Working with Sonatype and with support from the React Foundation, we're changing how these downloads are delivered as demand grows. The proxy is already serving over 240 TB of data and handling more than 12 million requests a week.
 
 {/* truncate */}
 
@@ -47,7 +47,7 @@ That transition has already happened. Maven Central [automatically redirects req
 
 <figure>
   <ThemedImage
-    alt="Chart of daily requests and data served by repo.reactnative.dev from August 30 to December 1, 2026. Requests grow from a few thousand a day to over two million, and data served grows to about 40 TB a day, with dips on weekends."
+    alt="Chart of daily requests and data served by repo.reactnative.dev from August 30 to December 6, 2026. Requests grow from a few thousand a day to over two million, and data served grows to over 40 TB a day, with dips on weekends."
     sources={{
       light: '/blog/assets/maven-proxy-traffic.svg',
       dark: '/blog/assets/maven-proxy-traffic_dark.svg',
@@ -58,4 +58,4 @@ That transition has already happened. Maven Central [automatically redirects req
   </figcaption>
 </figure>
 
-The repository is already handling **over two million requests** and delivering nearly **40 TB of data** on busy days to developers and CI systems around the world. Thank you to Sonatype for helping make this possible and for its continued support of React Native. This work is one way the React Foundation is investing in the infrastructure everyone who uses React Native relies on.
+The repository is already handling **over two million requests** and delivering over **40 TB of data** on busy days to developers and CI systems around the world. Thank you to Sonatype for helping make this possible and for its continued support of React Native. This work is one way the React Foundation is investing in the infrastructure everyone who uses React Native relies on.
