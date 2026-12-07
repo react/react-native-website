@@ -424,3 +424,11 @@ zeyap:
   socials:
     github: zeyap
   image_url: https://github.com/zeyap.png
+
+kmagiera:
+  name: Krzysztof Magiera
+  title: Co-founder @ Software Mansion
+  socials:
+    x: kzzzf
+    github: kmagiera
+  image_url: https://github.com/kmagiera.png
