@@ -106,7 +106,7 @@ If you are inspecting a large volume of response data, please note that response
 
 ### Performance <div className="label primary">Since 0.83</div>
 
-![A performance trace in the React Native DevTools Performance panel](/docs/assets/debugging-rndt-performance.jpg)
+![A performance trace with screenshots in the React Native DevTools Performance panel](/docs/assets/debugging-rndt-performance-filmstrip.jpg)
 
 Performance tracing allows you to record a performance session within your app to understand how your JavaScript code is running and what operations took the most time. In React Native, we show JavaScript execution, React Performance tracks, Network events, and custom [User Timings](https://developer.mozilla.org/en-US/docs/Web/API/Performance_API/User_timing), rendered in a single performance timeline.
 
