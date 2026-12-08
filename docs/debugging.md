@@ -92,13 +92,3 @@ LogBox will treat certain errors from React as warnings, which will mean they do
 :::
 
 </details>
-
-## Performance Monitor
-
-On Android and iOS, an in-app performance overlay can be toggled during development by selecting **"Perf Monitor"** in the Dev Menu. Learn more about this feature [here](/docs/performance).
-
-![The Performance Monitor overlay on iOS and Android](/docs/assets/debugging-performance-monitor.jpg)
-
-:::info
-The Performance Monitor runs in-app and is a guide. We recommend investigating the native tooling under Android Studio and Xcode for accurate performance measurements.
-:::

@@ -365,6 +365,11 @@
       "permanent": true
     },
     {
+      "source": "/docs/next/other-debugging-methods",
+      "destination": "/docs/next/other-debugging-features",
+      "permanent": true
+    },
+    {
       "source": "/blog/2021/03/11/version-0.64",
       "destination": "/blog/2021/03/12/version-0.64",
       "permanent": true
