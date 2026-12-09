@@ -570,7 +570,7 @@
       "permanent": true
     },
     {
-      "source": "/docs/0.88/:path*",
+      "source": "/docs/0.89/:path*",
       "destination": "/docs/:path*",
       "permanent": true
     }
