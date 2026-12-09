@@ -69,7 +69,7 @@ export default {
       'react-native-devtools',
       'debugging-native-code',
       'debugging-release-builds',
-      'other-debugging-methods',
+      'other-debugging-features',
     ],
     Testing: ['testing-overview'],
     Performance: [
