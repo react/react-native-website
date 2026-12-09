@@ -35,12 +35,14 @@ In React Native 0.89, new apps created with the Community CLI use Swift Package 
 `run-ios` and `build-ios` now sync Swift packages before they build, so the first build after you add or remove a native library succeeds.
 
 :::note
+
 CocoaPods is still fully supported:
 
 - New apps can be created with CocoaPods by passing `--skip-spm` to init.
 - Existing apps stay on CocoaPods until they run `react-native spm add --deintegrate`.
 - Apps can move back to CocoaPods by running `react-native spm deinit` followed by `pod install`.
   In this last case, please reach out to us to let us know why you were moving back. You can leave a comment in the official [RFC proposal](https://github.com/react-native-community/discussions-and-proposals/pull/994) with your issue, so we can take a look at it and address it.
+
 :::
 
 ### Upgrading a Swift Package Manager app from 0.88
