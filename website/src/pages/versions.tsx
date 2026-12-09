@@ -63,6 +63,7 @@ const VersionItem = ({
 // (a standalone React page, not a doc) renders the same sidebar. Keep in sync.
 const releasesSidebar: PropSidebar = [
   {type: 'link', href: '/releases/overview', label: 'Overview'},
+  {type: 'link', href: '/releases/schedule', label: 'Release Calendar'},
   {type: 'link', href: '/releases/branches', label: 'Branches'},
   {
     type: 'link',
