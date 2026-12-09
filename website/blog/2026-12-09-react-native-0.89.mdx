@@ -117,7 +117,7 @@ useEffect(() => {
 - **Fixed**: Now supports horizontal safe areas, including the iPhone Duo rail, without a `SafeAreaView`.
 - **Breaking**: Inner `contentContainerStyle` padding now behaves as a _minimum padding_ when against an active safe area edge (illustrated below).
 
-This means apps can now drop nested safe area views on most lists (reducing work for existing apps to support iPhone Duo), and get an optimized layout for free.
+This means apps can now drop the nested `SafeAreaView` on most lists, which reduces the work to support iPhone Duo.
 
 <figure>
   <img
@@ -284,6 +284,7 @@ React Native 0.89 has breaking changes. Most remove APIs that have been deprecat
 - The deprecated `bridgelessEnabled` property and the `bridgelessEnabled:` initializers are removed from `RCTRootViewFactoryConfiguration`. Bridgeless is always enabled.
 - `RCTBridgeModule.h` now has nullability annotations. `constantsToExport` is nonnull, so a Swift override declared `-> [AnyHashable : Any]!` no longer compiles: declare it `-> [AnyHashable : Any]`. Module and view registry lookups, `methodsToExport`, promise resolve and reject arguments and weak module properties such as `bridge` are now `nullable`.
 - `+moduleName` is now optional on `RCTBridgeModule`, so a TurboModule resolved via a module provider need not declare it.
+- `ScrollView` and `FlatList` with `contentInsetAdjustmentBehavior="automatic"` now treat `contentContainerStyle` padding as a minimum at safe area edges. Check the spacing of your lists at those edges after you upgrade. See [ScrollView inset handling](/blog/2026/12/09/react-native-0.89#scrollview-inset-handling).
 - With `USE_FRAMEWORKS`, `React-cxxreact` headers install under `cxxreact/` inside its framework. Pods that include `<cxxreact/...>` without calling `install_modules_dependencies` must add `React_cxxreact.framework/Headers` to `HEADER_SEARCH_PATHS`.
 
 #### Removed Legacy Architecture APIs
