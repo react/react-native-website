@@ -30,7 +30,7 @@ This release makes Swift Package Manager the default for new projects, improves 
 
 ## Swift Package Manager default for new projects
 
-In React Native 0.89, new apps created with the Community CLI use Swift Package Manager (SwiftPM) by default on macOS: `npx react-native init` now runs `react-native spm add --deintegrate` and does not run `pod install`. SwiftPM support was [introduced as experimental in 0.87](/blog/2026/08/11/react-native-0.87#experimental-swift-package-manager-support-for-ios).
+In React Native 0.89, new apps created with the Community CLI use Swift Package Manager (SwiftPM) by default on macOS: `init` from the Community CLI now runs `react-native spm add --deintegrate` and does not run `pod install`. SwiftPM support was [introduced as experimental in 0.87](/blog/2026/08/11/react-native-0.87#experimental-swift-package-manager-support-for-ios).
 
 `run-ios` and `build-ios` now sync Swift packages before they build, so the first build after you add or remove a native library succeeds.
 
@@ -96,7 +96,7 @@ const edge = useVerticalBarEdgeIOS(); // 'leading' | 'trailing', or null
 
 :::important[Important]
 
-This is not a device detection API(!). An iPhone Duo device can report `null` when it isn’t rendering a vertical bar, such as when unfolded in portrait.
+This is not a device detection API. An iPhone Duo device can report `null` when it isn’t rendering a vertical bar, such as when unfolded in portrait.
 
 :::
 
@@ -193,7 +193,7 @@ Frames and screenshots are really useful for identifying layout shifts, dropped 
   alt="React Native DevTools Performance panel showing the Frames track and the screenshots filmstrip"
 />
 
-The **Network panel** now also records WebSocket events. And in SDK 59, Expo will be switching over to the core Network panel implementation.
+The **Network panel** now also records WebSocket events. In SDK 59, Expo will be switching over to the core Network panel implementation.
 
 All of these features are available to agents debugging over CDP. We will be investing more in this area early next year.
 
@@ -251,7 +251,7 @@ The public surface grows with it: `react/renderer` umbrella headers, plus `React
 - **Text**: `lineBreak` and `wordBreak` props on Android, the CSS `line-break` and `word-break` properties. `lineBreak` accepts `auto`, `loose`, `normal` and `strict`; `wordBreak` accepts `normal` and `auto-phrase`, which enables phrase-based line breaking on Android 13 and later.
 - **Gradients**: color stops outside the 0–100% range are interpolated instead of clamped, and radial gradient length color stops resolve against the horizontal radius.
 - **Accessibility**: VoiceOver is no longer interrupted by hidden text updates. On iOS, `AccessibilityInfo.isShowBordersEnabled()` and the `showBordersChanged` event expose the Show Borders setting, formerly Button Shapes. On Android, direct progress accessibility actions are supported.
-- **View**: An `experimental_onSafeAreaInsetsChange` prop provides a built in, low level API for system safe area insets.
+- **View**: An `experimental_onSafeAreaInsetsChange` prop provides a built-in, low-level API for system safe area insets.
 - **VirtualizedList**: the `ViewabilityConfig` and `ViewabilityConfigCallbackPair` types are exported from the package root.
 - **Hermes**: Hermes profiles no longer lower generators, `for...of`, optional chaining, nullish coalescing or optional catch binding in dev, matching release.
 
