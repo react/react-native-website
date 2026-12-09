@@ -220,7 +220,17 @@ React Native 0.89 moves to Metro 0.88 ([0.88.0](https://github.com/react/metro/r
 
 ### Strict C++ API
 
-0.88 introduced React Native's C++ stable API. 0.89 adds the switches to enforce it in your own native code: the `strictCxxApiEnabled` Gradle property on Android, and the `RN_STRICT_API` and `RN_ALLOW_FRAMEWORKS` opt-ins for CocoaPods and Swift Package Manager on iOS, for apps and libraries.
+0.88 introduced React Native's C++ stable API. 0.89 adds opt-in switches that enforce it in your own native code, for apps and libraries. With a switch on, the build flags each React Native C++ header that your native code includes from outside the stable API. The switches are off by default.
+
+To try it:
+
+- **Android**: add `strictCxxApiEnabled=true` to your `gradle.properties`.
+- **iOS with CocoaPods**: run `RN_STRICT_API=1 bundle exec pod install`.
+- **iOS with Swift Package Manager**: run `RN_STRICT_API=1 npx react-native spm update`.
+
+On iOS, framework authors can also set `RN_ALLOW_FRAMEWORKS=1`. It silences the warning for the APIs that are intended for frameworks.
+
+If the stable API does not cover something that your app or library needs, please [open an issue](https://github.com/react/react-native/issues).
 
 The public surface grows with it: `react/renderer` umbrella headers, plus `ReactNativeVersion.h` in the public `react/utils` module. Codegen-generated C++, the app-facing JNI headers and the generated autolinking header now include React Native through those umbrella headers.
 
