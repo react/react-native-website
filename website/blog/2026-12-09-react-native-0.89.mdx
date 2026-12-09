@@ -306,6 +306,7 @@ The following deprecated APIs have been removed in this release:
 
 - `@react-native/community-cli-plugin` is no longer auto-detected from `react-native`. It must be listed in `devDependencies`.
 - The platform registration config for the Community CLI is removed from the `react-native` package. No action is necessary if you use `@react-native-community/cli` 21.x.
+- **Metro 0.88** changes how `"exports"` resolves, and custom resolvers must now pass any `metro:` specifiers they don't handle to `context.resolveRequest`. See the [Metro 0.88.0 release notes](https://github.com/react/metro/releases/tag/v0.88.0) for these and the other breaking changes.
 
 Read the full list of breaking changes in the [CHANGELOG for 0.89](https://github.com/react/react-native/blob/main/CHANGELOG.md#v0890).
 
