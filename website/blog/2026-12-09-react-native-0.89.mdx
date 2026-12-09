@@ -28,85 +28,39 @@ This release makes Swift Package Manager the default for new projects, improves 
 
 {/* truncate */}
 
-## Shared Animation Backend by default
+## Swift Package Manager default for new projects
 
-The [Shared Animation Backend](/blog/2026/04/07/react-native-0.85#new-animation-backend) introduced in 0.85 is now on by default, along with the C++ implementation of Native Animated it runs on. The backend moves the animation update logic shared by Animated and Reanimated into React Native core.
+In React Native 0.89, new apps created with the Community CLI use Swift Package Manager (SwiftPM) by default on macOS: `npx react-native init` now runs `react-native spm add --deintegrate` and does not run `pod install`. SwiftPM support was [introduced as experimental in 0.87](/blog/2026/08/11/react-native-0.87#experimental-swift-package-manager-support-for-ios).
 
-For Animated with the native driver, this means:
+`run-ios` and `build-ios` now sync Swift packages before they build, so the first build after you add or remove a native library succeeds.
 
-- **Layout props animate on the native driver**: dimensions, position, flex, margin, padding, border width and gap. Before, these needed `useNativeDriver: false` and updated from the JS thread.
-- **Text content**: the backend can also animate the text of Text nodes.
-- **Performance**: the animation update path is faster across the board.
+CocoaPods is still fully supported:
 
-```tsx
-const height = useAnimatedValue(100);
+- New apps can be created with CocoaPods by passing `--skip-spm` to init.
+- Existing apps stay on CocoaPods until they run `react-native spm add --deintegrate`.
+- Apps can move back to CocoaPods by running `react-native spm deinit` followed by `pod install`.
 
-Animated.timing(height, {
-  toValue: 300,
-  duration: 300,
-  useNativeDriver: true, // now supported for layout props
-}).start();
+In this last case, please reach out to us to let us know why you were moving back. You can leave a comment in the official [RFC proposal](https://github.com/react-native-community/discussions-and-proposals/pull/994) with your issue, so we can take a look at it and address it.
 
-return <Animated.View style={{height}} />;
-```
+### Upgrading a Swift Package Manager app from 0.88
 
-If your app uses Animated with the native driver, check your animations after upgrading and [report regressions](https://github.com/react/react-native/issues). Libraries that still reference `RCTNativeAnimatedModule` on iOS need to migrate.
+1. Add `@react-native/community-cli-plugin` to `devDependencies`, at the same version as react-native, if package.json does not list it yet. The `spm` command comes from this package.
+2. Run `react-native spm update`.
+3. Clean the build folder once (Product > Clean Build Folder in Xcode). Without this, the first build can fail with "_failed to emit precompiled module_", because Xcode keeps the compiled headers for the previous version.
 
-### Shared Animation Backend: Further reading
+<details>
+<summary>**List of improvements**</summary>
 
-- [How the Shared Animation Backend works](https://github.com/react/react-native/blob/0.89-stable/packages/react-native/ReactCommon/react/renderer/animationbackend/__docs__/AnimationBackend.md): a deeper look at its design and how it keeps animated props in sync with React.
-- [Watch the talk](https://www.youtube.com/live/epuPwdDOkF0?t=26999): the motivation and the work behind the C++ implementation of Native Animated, from **Chain React 2026**.
+- **Build settings out of the project file**: a configuration that uses its own xcconfig must `#include` the generated file, and a target setting that hides React Native's value must add `$(inherited)`. `spm add` and `spm update` print the exact fix in both cases.
+- **Deintegration**: `react-native spm add --deintegrate` keeps the Podfile, and `pod install` stops with an error on an app that uses SwiftPM.
+- **Scaffolded packages**: define `RCT_NEW_ARCH_ENABLED=1`, as CocoaPods does, and write `resources:` before `publicHeadersPath:`, so libraries with both podspec resources and public headers get a valid manifest.
+- **Autolinking**: no longer reports a library as mixed Swift/Objective-C because of Swift files its podspec does not compile, and no longer warns about spm fields mirrored with the same value in `swiftpmConfig`.
+- **Strict C++ API**: the `RN_STRICT_API` and `RN_ALLOW_FRAMEWORKS` opt-ins are available for the SwiftPM setup. Set `RN_STRICT_API=1` or `RN_ALLOW_FRAMEWORKS=1` when you run `react-native spm add` or `spm update`, see [Other Changes](/blog/2026/12/09/react-native-0.89#strict-c-api).
+- **CocoaPods side**: `spm_dependency` embeds the dynamic frameworks of Swift packages in the app, and takes `embed_frameworks` for frameworks named differently from their product.
 
-## structuredClone and DOMException
+</details>
 
-`structuredClone` and `DOMException` are now available as globals, as on the web. You can deep-copy a value with one built-in call, without a polyfill and without the `JSON.parse(JSON.stringify(...))` workaround. Code that you share with the web can also use the same `DOMException` checks.
-
-`structuredClone` keeps `Date`, `Map`, `Set`, `RegExp` and circular references. It also handles `ArrayBuffer`, `DataView`, typed arrays, boxed `BigInt` values and `Error` subclasses. It does not support transferring values.
-
-```tsx
-const snapshot = structuredClone(state);
-
-try {
-  // ...
-} catch (e) {
-  if (e instanceof DOMException && e.name === 'AbortError') {
-    // ...
-  }
-}
-```
-
-React Native also polyfills `Array.prototype.toSorted` and `Array.prototype.toReversed` when the JavaScript runtime does not provide them.
-
-## The useAppState hook
-
-`useAppState()` returns the current app state and re-renders the component when it changes. The value is `active`, `background`, `inactive` (iOS only, during the transition) or `unknown` before the first state is known.
-
-```tsx
-import {useAppState} from 'react-native';
-
-function AccountBalance({balance}) {
-  const appState = useAppState();
-
-  // Hide the balance when the app is not in the foreground
-  return <Text>{appState === 'active' ? balance : '••••'}</Text>;
-}
-```
-
-Use `useAppState` when the app state changes what you render. If you only need a side effect, such as a data refresh, subscribe with `AppState.addEventListener` instead. This does not cause a re-render.
-
-```tsx
-useEffect(() => {
-  const subscription = AppState.addEventListener(
-    'change',
-    nextAppState => {
-      if (nextAppState === 'active') {
-        // App came to the foreground: refresh data
-      }
-    },
-  );
-  return () => subscription.remove();
-}, []);
-```
+Please refer to the [blogpost for React Native 0.87](/blog/2026/08/11/react-native-0.87#experimental-swift-package-manager-support-for-ios) for instructions on how to opt in, and report blockers in [RFC #0994](https://github.com/react-native-community/discussions-and-proposals/pull/994).
 
 ## iPhone Duo improvements
 
@@ -146,39 +100,85 @@ This is not a device detection API(!). An iPhone Duo device can report `null` wh
 
 :::
 
-## Swift Package Manager default for new projects
+## structuredClone and DOMException
 
-In React Native 0.89, new apps created with the Community CLI use Swift Package Manager (SwiftPM) by default on macOS: `npx react-native init` now runs `react-native spm add --deintegrate` and does not run `pod install`. SwiftPM support was [introduced as experimental in 0.87](/blog/2026/08/11/react-native-0.87#experimental-swift-package-manager-support-for-ios).
+`structuredClone` and `DOMException` are now available as globals, as on the web. You can deep-copy a value with one built-in call, without a polyfill and without the `JSON.parse(JSON.stringify(...))` workaround. Code that you share with the web can also use the same `DOMException` checks.
 
-`run-ios` and `build-ios` now sync Swift packages before they build, so the first build after you add or remove a native library succeeds.
+`structuredClone` keeps `Date`, `Map`, `Set`, `RegExp` and circular references. It also handles `ArrayBuffer`, `DataView`, typed arrays, boxed `BigInt` values and `Error` subclasses. It does not support transferring values.
 
-CocoaPods is still fully supported:
+```tsx
+const snapshot = structuredClone(state);
 
-- New apps can be created with CocoaPods by passing `--skip-spm` to init.
-- Existing apps stay on CocoaPods until they run `react-native spm add --deintegrate`.
-- Apps can move back to CocoaPods by running `react-native spm deinit` followed by `pod install`.
+try {
+  // ...
+} catch (e) {
+  if (e instanceof DOMException && e.name === 'AbortError') {
+    // ...
+  }
+}
+```
 
-In this last case, please reach out to us to let us know why you were moving back. You can leave a comment in the official [RFC proposal](https://github.com/react-native-community/discussions-and-proposals/pull/994) with your issue, so we can take a look at it and address it.
+React Native also polyfills `Array.prototype.toSorted` and `Array.prototype.toReversed` when the JavaScript runtime does not provide them.
 
-### Upgrading a Swift Package Manager app from 0.88
+## Shared Animation Backend by default
 
-1. Add `@react-native/community-cli-plugin` to `devDependencies`, at the same version as react-native, if package.json does not list it yet. The `spm` command comes from this package.
-2. Run `react-native spm update`.
-3. Clean the build folder once (Product > Clean Build Folder in Xcode). Without this, the first build can fail with "_failed to emit precompiled module_", because Xcode keeps the compiled headers for the previous version.
+The [Shared Animation Backend](/blog/2026/04/07/react-native-0.85#new-animation-backend) introduced in 0.85 is now on by default, along with the C++ implementation of Native Animated it runs on. The backend moves the animation update logic shared by Animated and Reanimated into React Native core.
 
-<details>
-<summary>**List of improvements**</summary>
+For Animated with the native driver, this means:
 
-- **Build settings out of the project file**: a configuration that uses its own xcconfig must `#include` the generated file, and a target setting that hides React Native's value must add `$(inherited)`. `spm add` and `spm update` print the exact fix in both cases.
-- **Deintegration**: `react-native spm add --deintegrate` keeps the Podfile, and `pod install` stops with an error on an app that uses SwiftPM.
-- **Scaffolded packages**: define `RCT_NEW_ARCH_ENABLED=1`, as CocoaPods does, and write `resources:` before `publicHeadersPath:`, so libraries with both podspec resources and public headers get a valid manifest.
-- **Autolinking**: no longer reports a library as mixed Swift/Objective-C because of Swift files its podspec does not compile, and no longer warns about spm fields mirrored with the same value in `swiftpmConfig`.
-- **Strict C++ API**: the `RN_STRICT_API` and `RN_ALLOW_FRAMEWORKS` opt-ins are available for the SwiftPM setup. Set `RN_STRICT_API=1` or `RN_ALLOW_FRAMEWORKS=1` when you run `react-native spm add` or `spm update`, see [Other Changes](/blog/2026/12/09/react-native-0.89#strict-c-api).
-- **CocoaPods side**: `spm_dependency` embeds the dynamic frameworks of Swift packages in the app, and takes `embed_frameworks` for frameworks named differently from their product.
+- **Layout props animate on the native driver**: dimensions, position, flex, margin, padding, border width and gap. Before, these needed `useNativeDriver: false` and updated from the JS thread.
+- **Text content**: the backend can also animate the text of Text nodes.
+- **Performance**: the animation update path is faster across the board.
 
-</details>
+```tsx
+const height = useAnimatedValue(100);
 
-Please refer to the [blogpost for React Native 0.87](/blog/2026/08/11/react-native-0.87#experimental-swift-package-manager-support-for-ios) for instructions on how to opt in, and report blockers in [RFC #0994](https://github.com/react-native-community/discussions-and-proposals/pull/994).
+Animated.timing(height, {
+  toValue: 300,
+  duration: 300,
+  useNativeDriver: true, // now supported for layout props
+}).start();
+
+return <Animated.View style={{height}} />;
+```
+
+If your app uses Animated with the native driver, check your animations after upgrading and [report regressions](https://github.com/react/react-native/issues). Libraries that still reference `RCTNativeAnimatedModule` on iOS need to migrate.
+
+### Shared Animation Backend: Further reading
+
+- [How the Shared Animation Backend works](https://github.com/react/react-native/blob/0.89-stable/packages/react-native/ReactCommon/react/renderer/animationbackend/__docs__/AnimationBackend.md): a deeper look at its design and how it keeps animated props in sync with React.
+- [Watch the talk](https://www.youtube.com/live/epuPwdDOkF0?t=26999): the motivation and the work behind the C++ implementation of Native Animated, from **Chain React 2026**.
+
+## The useAppState hook
+
+`useAppState()` returns the current app state and re-renders the component when it changes. The value is `active`, `background`, `inactive` (iOS only, during the transition) or `unknown` before the first state is known.
+
+```tsx
+import {useAppState} from 'react-native';
+
+function AccountBalance({balance}) {
+  const appState = useAppState();
+
+  // Hide the balance when the app is not in the foreground
+  return <Text>{appState === 'active' ? balance : '••••'}</Text>;
+}
+```
+
+Use `useAppState` when the app state changes what you render. If you only need a side effect, such as a data refresh, subscribe with `AppState.addEventListener` instead. This does not cause a re-render.
+
+```tsx
+useEffect(() => {
+  const subscription = AppState.addEventListener(
+    'change',
+    nextAppState => {
+      if (nextAppState === 'active') {
+        // App came to the foreground: refresh data
+      }
+    },
+  );
+  return () => subscription.remove();
+}, []);
+```
 
 ## React Native DevTools
 
