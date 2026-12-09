@@ -188,10 +188,15 @@ In 0.89, the Performance panel gains the Frames track, and an optional Screensho
 
 Frames and screenshots are really useful for identifying layout shifts, dropped frames, and as a reference point for other performance events in the timeline.
 
-<img
-  src="/blog/assets/0.89-devtools-frames-screenshots.jpg"
-  alt="React Native DevTools Performance panel showing the Frames track and the screenshots filmstrip"
-/>
+<figure>
+  <img
+    src="/blog/assets/0.89-devtools-frames-screenshots.jpg"
+    alt="React Native DevTools Performance panel showing the Frames track and the screenshots filmstrip"
+  />
+  <figcaption>
+    A performance trace taken with the screenshots toggle enabled
+  </figcaption>
+</figure>
 
 The **Network panel** now also records WebSocket events. In SDK 59, Expo will be switching over to the core Network panel implementation.
 
@@ -201,10 +206,16 @@ All of these features are available to agents debugging over CDP. We will be inv
 
 React DevTools is brought up to date with web, and adds the **Suspense panel**. This maps every `<Suspense>` boundary visually, lets you step through the order they revealed in, and shows which promises each one was suspended by.
 
-<img
-  src="/blog/assets/0.89-devtools-suspense-panel.jpg"
-  alt="React DevTools Suspense panel next to an app, showing the Suspense boundaries and what each one was suspended by"
-/>
+<figure>
+  <img
+    src="/blog/assets/0.89-devtools-suspense-panel.jpg"
+    alt="React DevTools Suspense panel next to an app, showing the Suspense boundaries and what each one was suspended by"
+  />
+  <figcaption>
+    A screen with partially loaded content visualised in the
+    Suspense panel
+  </figcaption>
+</figure>
 
 ## Other Changes
 
