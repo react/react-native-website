@@ -75,13 +75,19 @@ export default App;
 
 ### `backgroundImage`
 
-`backgroundImage` provides the ability to draw a [`linear-gradient()`](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/gradient/linear-gradient) and [`radial-gradient()`](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/gradient/radial-gradient) using a web-like syntax.
+`backgroundImage` provides the ability to draw an image with [`url()`](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/url_function), a [`linear-gradient()`](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/gradient/linear-gradient), or a [`radial-gradient()`](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/gradient/radial-gradient) using a web-like syntax.
 
 ```tsx
 // Simple usage:
+<View style={{ backgroundImage: 'url("https://example.com/image.png")' }} />
+
+// Gradients usage:
 <View style={{ backgroundImage: 'linear-gradient(45deg, blue, red)' }} />
 
 <View style={{ backgroundImage: 'radial-gradient(ellipse farthest-corner at 30% 40%, red, blue)' }} />
+
+// Combine multiple layers (the first one is drawn on top):
+<View style={{ backgroundImage: 'linear-gradient(to bottom, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.6)), url("https://example.com/image.png")' }} />
 
 // Also with PlatformColor:
 <View
