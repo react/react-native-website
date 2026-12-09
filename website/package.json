@@ -59,8 +59,8 @@
     "@docusaurus/theme-mermaid": "3.10.2",
     "docusaurus-plugin-copy-page-button": "^0.8.6",
     "docusaurus-plugin-sass": "^0.2.7",
-    "react": "^19.2.8",
-    "react-dom": "^19.2.8",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "react-github-btn": "^1.4.0"
   },
   "devDependencies": {
@@ -71,7 +71,7 @@
     "@react-native-website/lint-examples": "*",
     "@signalwire/docusaurus-plugin-llms-txt": "^1.2.2",
     "@types/google.analytics": "^0.0.46",
-    "@types/react": "19.2.18",
+    "@types/react": "^19.3.3",
     "eslint": "^9.39.4",
     "glob": "^14.0.6",
     "prettier": "^3.10.1",
