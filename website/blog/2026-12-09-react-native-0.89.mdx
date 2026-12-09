@@ -208,6 +208,16 @@ React DevTools is brought up to date with web, and adds the **Suspense panel**. 
 
 ## Other Changes
 
+### Metro 0.88
+
+React Native 0.89 moves to Metro 0.88 ([0.88.0](https://github.com/react/metro/releases/tag/v0.88.0), [0.88.1](https://github.com/react/metro/releases/tag/v0.88.1)):
+
+- **Faster startup without Watchman**: the dev server is ready to bundle ~2.5–3x sooner on Linux and Windows, and ~15% sooner on macOS. CI builds start bundling ~25–35% sooner on Linux and Windows.
+- **Lighter lazy bundles**: each lazy-loaded `import()` uses ~95% less dev server memory, and lazy bundle requests are ~2x faster.
+- **Shareable transform cache**: the transform cache no longer depends on where the project is checked out, so git worktrees, CI workspaces and renamed directories can share one cache.
+- **Faster source maps for release builds**: composing the Metro and Hermes source maps is at least 10x faster for large bundles. Android release builds do this by default.
+- **`"exports"` resolution aligned with Node**: Metro reads `"exports"` from the package root, and `"browser"` and `"react-native"` field redirections apply to the file that `"exports"` resolves to. Some subpath imports now resolve to a different file. See [Packages & tooling](/blog/2026/12/09/react-native-0.89#packages--tooling).
+
 ### Strict C++ API
 
 0.88 introduced React Native's C++ stable API. 0.89 adds the switches to enforce it in your own native code: the `strictCxxApiEnabled` Gradle property on Android, and the `RN_STRICT_API` and `RN_ALLOW_FRAMEWORKS` opt-ins for CocoaPods and Swift Package Manager on iOS, for apps and libraries.
@@ -243,7 +253,6 @@ The public surface grows with it: `react/renderer` umbrella headers, plus `React
 
 ### Infrastructure & Dependencies
 
-- **Metro** moves to 0.88.0, and Metro's transform cache is shareable across checkouts.
 - **Hermes** moves to 260318099.0.9.
 - **React** 19.3.0.
 - **Android**: Kotlin 2.3.21, NDK r28c, fbjni 0.8.1, Fresco 3.9.0 and AndroidX Activity 1.10.1.
