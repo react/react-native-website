@@ -2,7 +2,7 @@
 title: 'React Native 0.89 - Swift Package Manager by Default, iPhone Duo Improvements, structuredClone and Shared Animation Backend by Default'
 authors: [gabrieldonadel, fabriziocucci, chrfalch, cipolleschi]
 tags: [announcement, release]
-date: 2026-12-07
+date: 2026-12-09
 ---
 
 # React Native 0.89 - Swift Package Manager by Default, iPhone Duo Improvements, structuredClone and Shared Animation Backend by Default
@@ -13,18 +13,18 @@ This release makes Swift Package Manager the default for new projects, improves 
 
 ### Highlights
 
-- [Swift Package Manager default for new projects](/blog/2026/12/07/react-native-0.89#swift-package-manager-default-for-new-projects)
-- [iPhone Duo improvements](/blog/2026/12/07/react-native-0.89#iphone-duo-improvements)
-- [structuredClone and DOMException](/blog/2026/12/07/react-native-0.89#structuredclone-and-domexception)
-- [Shared Animation Backend by default](/blog/2026/12/07/react-native-0.89#shared-animation-backend-by-default)
-- [The useAppState hook](/blog/2026/12/07/react-native-0.89#the-useappstate-hook)
-- [Performance screenshots and React DevTools 8](/blog/2026/12/07/react-native-0.89#react-native-devtools)
+- [Swift Package Manager default for new projects](/blog/2026/12/09/react-native-0.89#swift-package-manager-default-for-new-projects)
+- [iPhone Duo improvements](/blog/2026/12/09/react-native-0.89#iphone-duo-improvements)
+- [structuredClone and DOMException](/blog/2026/12/09/react-native-0.89#structuredclone-and-domexception)
+- [Shared Animation Backend by default](/blog/2026/12/09/react-native-0.89#shared-animation-backend-by-default)
+- [The useAppState hook](/blog/2026/12/09/react-native-0.89#the-useappstate-hook)
+- [Performance screenshots and React DevTools 8](/blog/2026/12/09/react-native-0.89#react-native-devtools)
 
 ### Breaking Changes
 
-- [Minimum toolchain requirements](/blog/2026/12/07/react-native-0.89#minimum-toolchain-requirements)
-- [API changes](/blog/2026/12/07/react-native-0.89#api-changes)
-- [Packages & tooling](/blog/2026/12/07/react-native-0.89#packages--tooling)
+- [Minimum toolchain requirements](/blog/2026/12/09/react-native-0.89#minimum-toolchain-requirements)
+- [API changes](/blog/2026/12/09/react-native-0.89#api-changes)
+- [Packages & tooling](/blog/2026/12/09/react-native-0.89#packages--tooling)
 
 {/* truncate */}
 
@@ -173,7 +173,7 @@ In this last case, please reach out to us to let us know why you were moving bac
 - **Deintegration**: `react-native spm add --deintegrate` keeps the Podfile, and `pod install` stops with an error on an app that uses SwiftPM.
 - **Scaffolded packages**: define `RCT_NEW_ARCH_ENABLED=1`, as CocoaPods does, and write `resources:` before `publicHeadersPath:`, so libraries with both podspec resources and public headers get a valid manifest.
 - **Autolinking**: no longer reports a library as mixed Swift/Objective-C because of Swift files its podspec does not compile, and no longer warns about spm fields mirrored with the same value in `swiftpmConfig`.
-- **Strict C++ API**: the `RN_STRICT_API` and `RN_ALLOW_FRAMEWORKS` opt-ins are available for the SwiftPM setup. Set `RN_STRICT_API=1` or `RN_ALLOW_FRAMEWORKS=1` when you run `react-native spm add` or `spm update`, see [Other Changes](/blog/2026/12/07/react-native-0.89#strict-c-api).
+- **Strict C++ API**: the `RN_STRICT_API` and `RN_ALLOW_FRAMEWORKS` opt-ins are available for the SwiftPM setup. Set `RN_STRICT_API=1` or `RN_ALLOW_FRAMEWORKS=1` when you run `react-native spm add` or `spm update`, see [Other Changes](/blog/2026/12/09/react-native-0.89#strict-c-api).
 - **CocoaPods side**: `spm_dependency` embeds the dynamic frameworks of Swift packages in the app, and takes `embed_frameworks` for frameworks named differently from their product.
 
 </details>
