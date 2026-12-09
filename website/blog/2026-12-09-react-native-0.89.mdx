@@ -92,7 +92,7 @@ function AccountBalance({balance}) {
 }
 ```
 
-`useAppState` re-renders the component each time the app state changes. Use it when the app state changes what you render. If you only need a side effect, such as a data refresh, subscribe with `AppState.addEventListener` instead. This does not cause a re-render.
+Use `useAppState` when the app state changes what you render. If you only need a side effect, such as a data refresh, subscribe with `AppState.addEventListener` instead. This does not cause a re-render.
 
 ```tsx
 useEffect(() => {
@@ -247,7 +247,7 @@ The public surface grows with it: `react/renderer` umbrella headers, plus `React
 - **Hermes** moves to 260318099.0.9.
 - **React** 19.3.0.
 - **Android**: Kotlin 2.3.21, NDK r28c, fbjni 0.8.1, Fresco 3.9.0 and AndroidX Activity 1.10.1.
-- **Babel**: `react-native/babel-preset` reads `enableBabelRuntime` and `babelRuntimeModuleName` from Babel caller data, and `react-native/metro-babel-transformer` passes Metro's own `babel/runtime` to it.
+- **Babel**: `@react-native/babel-preset` reads `enableBabelRuntime` and `babelRuntimeModuleName` from Babel caller data, and `@react-native/metro-babel-transformer` passes Metro's own `@babel/runtime` to it.
 
 ## Breaking Changes
 
@@ -263,7 +263,7 @@ React Native 0.89 has breaking changes. Most remove APIs that have been deprecat
 #### General
 
 - `@react-native/assets-registry` is removed. Use `AssetRegistry` from `react-native` and `@react-native/asset-utils` instead.
-- The `babel/plugin-transform-destructuring` plugin is turned off, and the default transform profile is now `hermes-stable`.
+- The `@babel/plugin-transform-destructuring` plugin is turned off, and the default transform profile is now `hermes-stable`.
 - `SectionList` and `VirtualizedSectionList` `scrollToLocation` now account for section headers and sticky headers correctly.
 - An explicit `fadeDuration` is no longer ignored on newly created `Image`s.
 - `TextInput` `blurOnSubmit` is removed. Use `submitBehavior` instead.
@@ -304,8 +304,8 @@ The following deprecated APIs have been removed in this release:
 
 ### Packages & tooling
 
-- `react-native/community-cli-plugin` is no longer auto-detected from `react-native`. It must be listed in `devDependencies`.
-- The platform registration config for the Community CLI is removed from the `react-native` package. No action is necessary if you use `react-native-community/cli` 21.x.
+- `@react-native/community-cli-plugin` is no longer auto-detected from `react-native`. It must be listed in `devDependencies`.
+- The platform registration config for the Community CLI is removed from the `react-native` package. No action is necessary if you use `@react-native-community/cli` 21.x.
 
 Read the full list of breaking changes in the [CHANGELOG for 0.89](https://github.com/react/react-native/blob/main/CHANGELOG.md#v0890).
 
