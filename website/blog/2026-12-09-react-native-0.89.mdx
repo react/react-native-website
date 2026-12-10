@@ -1,0 +1,390 @@
+---
+title: 'React Native 0.89 - Swift Package Manager by Default, iPhone Duo Improvements, structuredClone and Shared Animation Backend by Default'
+authors: [gabrieldonadel, fabriziocucci, chrfalch, cipolleschi]
+tags: [announcement, release]
+date: 2026-12-09
+---
+
+# React Native 0.89 - Swift Package Manager by Default, iPhone Duo Improvements, structuredClone and Shared Animation Backend by Default
+
+Today we are excited to release React Native 0.89!
+
+This release makes Swift Package Manager the default for new projects, improves support for iPhone Duo, adds `structuredClone` as a global, and turns on the Shared Animation Backend by default. It also ships a `useAppState` hook and new React Native DevTools features, and continues removing the Legacy Architecture on iOS and Android.
+
+### Highlights
+
+- [Swift Package Manager is the default for new projects](/blog/2026/12/09/react-native-0.89#swift-package-manager-default-for-new-projects)
+- [iPhone Duo improvements](/blog/2026/12/09/react-native-0.89#iphone-duo-improvements)
+- [structuredClone and DOMException](/blog/2026/12/09/react-native-0.89#structuredclone-and-domexception)
+- [Shared Animation Backend by default](/blog/2026/12/09/react-native-0.89#shared-animation-backend-by-default)
+- [The useAppState hook](/blog/2026/12/09/react-native-0.89#the-useappstate-hook)
+- [Performance screenshots and React DevTools 8](/blog/2026/12/09/react-native-0.89#react-native-devtools)
+
+### Breaking Changes
+
+- [Minimum toolchain requirements](/blog/2026/12/09/react-native-0.89#minimum-toolchain-requirements)
+- [API changes](/blog/2026/12/09/react-native-0.89#api-changes)
+- [Packages & tooling](/blog/2026/12/09/react-native-0.89#packages--tooling)
+
+{/* truncate */}
+
+## Swift Package Manager default for new projects
+
+In React Native 0.89, new apps created with the Community CLI use Swift Package Manager (SwiftPM) by default on macOS: `init` from the Community CLI now runs `react-native spm add --deintegrate` and does not run `pod install`. SwiftPM support was [introduced as experimental in 0.87](/blog/2026/08/11/react-native-0.87#experimental-swift-package-manager-support-for-ios).
+
+`run-ios` and `build-ios` now sync Swift packages before they build, so the first build after you add or remove a native library succeeds.
+
+:::note
+
+CocoaPods is still fully supported:
+
+- New apps can be created with CocoaPods by passing `--skip-spm` to init.
+- Existing apps stay on CocoaPods until they run `react-native spm add --deintegrate`.
+- Apps can move back to CocoaPods by running `react-native spm deinit` followed by `pod install`.
+  In this last case, please reach out to us to let us know why you were moving back. You can leave a comment in the official [RFC proposal](https://github.com/react-native-community/discussions-and-proposals/pull/994) with your issue, so we can take a look at it and address it.
+
+:::
+
+### Upgrading a Swift Package Manager app from 0.88
+
+1. Add `@react-native/community-cli-plugin` to `devDependencies`, at the same version as react-native, if package.json does not list it yet. The `spm` command comes from this package.
+2. Run `react-native spm update`.
+3. Clean the build folder once (Product > Clean Build Folder in Xcode). Without this, the first build can fail with "_failed to emit precompiled module_", because Xcode keeps the compiled headers for the previous version.
+
+<details>
+<summary>**List of improvements**</summary>
+
+- **Build settings out of the project file**: a configuration that uses its own xcconfig must `#include` the generated file, and a target setting that hides React Native's value must add `$(inherited)`. `spm add` and `spm update` print the exact fix in both cases.
+- **Deintegration**: `react-native spm add --deintegrate` keeps the Podfile, and `pod install` stops with an error on an app that uses SwiftPM.
+- **Scaffolded packages**: define `RCT_NEW_ARCH_ENABLED=1`, as CocoaPods does, and write `resources:` before `publicHeadersPath:`, so libraries with both podspec resources and public headers get a valid manifest.
+- **Autolinking**: no longer reports a library as mixed Swift/Objective-C because of Swift files its podspec does not compile, and no longer warns about spm fields mirrored with the same value in `swiftpmConfig`.
+- **Strict C++ API**: the `RN_STRICT_API` and `RN_ALLOW_FRAMEWORKS` opt-ins are available for the SwiftPM setup. Set `RN_STRICT_API=1` or `RN_ALLOW_FRAMEWORKS=1` when you run `react-native spm add` or `spm update`, see [Other Changes](/blog/2026/12/09/react-native-0.89#strict-c-api).
+- **CocoaPods side**: `spm_dependency` embeds the dynamic frameworks of Swift packages in the app, and takes `embed_frameworks` for frameworks named differently from their product.
+
+</details>
+
+Please report blockers in [RFC #0994](https://github.com/react-native-community/discussions-and-proposals/pull/994).
+
+## iPhone Duo improvements
+
+### ScrollView inset handling
+
+`ScrollView` and `FlatList` are updated to handle cross-axis device insets correctly via the pre-existing `contentInsetAdjustmentBehavior="automatic"` API.
+
+- **Fixed**: Now supports horizontal safe areas, including the iPhone Duo rail, without a `SafeAreaView`.
+- **Breaking**: Inner `contentContainerStyle` padding now behaves as a _minimum padding_ when against an active safe area edge (illustrated below).
+
+This means apps can now drop the nested `SafeAreaView` on most lists, which reduces the work to support iPhone Duo.
+
+<figure>
+  <img
+    src="/blog/assets/0.89-scrollview-insets.png"
+    alt="Before and after comparison of a list on iPhone Duo, with a SafeAreaView wrapper and with contentInsetAdjustmentBehavior set to automatic"
+  />
+  <figcaption>
+    Excess padding is removed, and the system scrollbar now sits
+    correctly along the device edge always
+  </figcaption>
+</figure>
+
+### Vertical bar detection
+
+The `StatusBar` module now provides `StatusBar.getVerticalBarEdgeIOS()` and the `useVerticalBarEdgeIOS()` hook, allowing your layout to respond to the iPhone Duo vertical rail.
+
+```tsx
+import {useVerticalBarEdgeIOS} from 'react-native';
+
+const edge = useVerticalBarEdgeIOS(); // 'leading' | 'trailing', or null
+```
+
+:::important[Important]
+
+This is not a device detection API. An iPhone Duo device can report `null` when it isn’t rendering a vertical bar, such as when unfolded in portrait.
+
+:::
+
+## structuredClone and DOMException
+
+`structuredClone` and `DOMException` are now available as globals, as on the web. You can deep-copy a value with one built-in call, without a polyfill and without the `JSON.parse(JSON.stringify(...))` workaround. Code that you share with the web can also use the same `DOMException` checks.
+
+`structuredClone` keeps `Date`, `Map`, `Set`, `RegExp` and circular references. It also handles `ArrayBuffer`, `DataView`, typed arrays, boxed `BigInt` values and `Error` subclasses. It does not support transferring values.
+
+```tsx
+const snapshot = structuredClone(state);
+
+try {
+  // ...
+} catch (e) {
+  if (e instanceof DOMException && e.name === 'AbortError') {
+    // ...
+  }
+}
+```
+
+React Native also polyfills `Array.prototype.toSorted` and `Array.prototype.toReversed` when the JavaScript runtime does not provide them.
+
+## Shared Animation Backend by default
+
+The [Shared Animation Backend](/blog/2026/04/07/react-native-0.85#new-animation-backend) introduced in 0.85 is now on by default, along with the C++ implementation of Native Animated it runs on. The backend moves the animation update logic shared by Animated and Reanimated into React Native core.
+
+For Animated with the native driver, this means:
+
+- **Layout props animate on the native driver**: dimensions, position, flex, margin, padding, border width and gap. Before, these needed `useNativeDriver: false` and updated from the JS thread.
+- **Text content**: the backend can also animate the text of Text nodes.
+- **Performance**: the animation update path is faster across the board.
+
+```tsx
+const height = useAnimatedValue(100);
+
+Animated.timing(height, {
+  toValue: 300,
+  duration: 300,
+  useNativeDriver: true, // now supported for layout props
+}).start();
+
+return <Animated.View style={{height}} />;
+```
+
+If your app uses Animated with the native driver, check your animations after upgrading and [report regressions](https://github.com/react/react-native/issues). Libraries that still reference `RCTNativeAnimatedModule` on iOS need to migrate.
+
+### Shared Animation Backend: Further reading
+
+- [How the Shared Animation Backend works](https://github.com/react/react-native/blob/0.89-stable/packages/react-native/ReactCommon/react/renderer/animationbackend/__docs__/AnimationBackend.md): a deeper look at its design and how it keeps animated props in sync with React.
+- [Watch the talk](https://www.youtube.com/live/epuPwdDOkF0?t=26999): the motivation and the work behind the C++ implementation of Native Animated, from **Chain React 2026**.
+
+## The useAppState hook
+
+`useAppState()` returns the current app state and re-renders the component when it changes. The value is `active`, `background`, `inactive` (iOS only, during the transition) or `unknown` before the first state is known.
+
+```tsx
+import {useAppState} from 'react-native';
+
+function AccountBalance({balance}) {
+  const appState = useAppState();
+
+  // Hide the balance when the app is not in the foreground
+  return <Text>{appState === 'active' ? balance : '••••'}</Text>;
+}
+```
+
+Use `useAppState` when the app state changes what you render. If you only need a side effect, such as a data refresh, subscribe with `AppState.addEventListener` instead. This does not cause a re-render.
+
+```tsx
+useEffect(() => {
+  const subscription = AppState.addEventListener(
+    'change',
+    nextAppState => {
+      if (nextAppState === 'active') {
+        // App came to the foreground: refresh data
+      }
+    },
+  );
+  return () => subscription.remove();
+}, []);
+```
+
+## React Native DevTools
+
+### Frame timings and screenshots
+
+In 0.89, the Performance panel gains the Frames track, and an optional Screenshots toggle. When enabled, the app records screenshots for changed frames, displayed in a filmstrip along with the frame duration and other metadata.
+
+Frames and screenshots are really useful for identifying layout shifts, dropped frames, and as a reference point for other performance events in the timeline.
+
+<figure>
+  <img
+    src="/blog/assets/0.89-devtools-frames-screenshots.jpg"
+    alt="React Native DevTools Performance panel showing the Frames track and the screenshots filmstrip"
+  />
+  <figcaption>
+    A performance trace taken with the screenshots toggle enabled
+  </figcaption>
+</figure>
+
+The **Network panel** now also records WebSocket events. In SDK 59, Expo will be switching over to the core Network panel implementation.
+
+All of these features are available to agents debugging over CDP. We will be investing more in this area early next year.
+
+### React DevTools 8
+
+React DevTools is brought up to date with web, and adds the **Suspense panel**. This maps every `<Suspense>` boundary visually, lets you step through the order they revealed in, and shows which promises each one was suspended by.
+
+<figure>
+  <img
+    src="/blog/assets/0.89-devtools-suspense-panel.jpg"
+    alt="React DevTools Suspense panel next to an app, showing the Suspense boundaries and what each one was suspended by"
+  />
+  <figcaption>
+    A screen with partially loaded content visualised in the
+    Suspense panel
+  </figcaption>
+</figure>
+
+## Other Changes
+
+### Metro 0.88
+
+React Native 0.89 moves to Metro 0.88 ([0.88.0](https://github.com/react/metro/releases/tag/v0.88.0), [0.88.1](https://github.com/react/metro/releases/tag/v0.88.1)):
+
+- **Faster startup without Watchman**: the dev server is ready to bundle ~2.5–3x sooner on Linux and Windows, and ~15% sooner on macOS. CI builds start bundling ~25–35% sooner on Linux and Windows.
+- **Lighter lazy bundles**: each lazy-loaded `import()` uses ~95% less dev server memory, and lazy bundle requests are ~2x faster.
+- **Shareable transform cache**: the transform cache no longer depends on where the project is checked out, so git worktrees, CI workspaces and renamed directories can share one cache.
+- **Faster source maps for release builds**: composing the Metro and Hermes source maps is at least 10x faster for large bundles. Android release builds do this by default.
+- **`"exports"` resolution aligned with Node**: Metro reads `"exports"` from the package root, and `"browser"` and `"react-native"` field redirections apply to the file that `"exports"` resolves to. Some subpath imports now resolve to a different file. See [Packages & tooling](/blog/2026/12/09/react-native-0.89#packages--tooling).
+
+### Strict C++ API
+
+0.88 introduced React Native's C++ stable API. 0.89 adds opt-in switches that enforce it in your own native code, for apps and libraries. With a switch on, the build flags each React Native C++ header that your native code includes from outside the stable API. The switches are off by default.
+
+To try it:
+
+- **Android**: add `strictCxxApiEnabled=true` to your `gradle.properties`.
+- **iOS with CocoaPods**: run `RN_STRICT_API=1 bundle exec pod install`.
+- **iOS with Swift Package Manager**: run `RN_STRICT_API=1 npx react-native spm update`.
+
+On iOS, framework authors can also set `RN_ALLOW_FRAMEWORKS=1`. It silences the warning for the APIs that are intended for frameworks.
+
+If the stable API does not cover something that your app or library needs, please [open an issue](https://github.com/react/react-native/issues).
+
+The public surface grows with it: `react/renderer` umbrella headers, plus `ReactNativeVersion.h` in the public `react/utils` module. Codegen-generated C++, the app-facing JNI headers and the generated autolinking header now include React Native through those umbrella headers.
+
+### Performance
+
+- **Android**: touch event payloads are built in native code and scroll event payloads in one JNI call, making each event cheaper on the main thread.
+- **Android**: prepared text layout caching and text measurement optimizations are on by default, cloned text nodes share their measured layout, and an unnecessary measuring pass is skipped.
+- **TurboModules**: each method's JNI signature on Android and method signature on iOS is looked up once instead of on every call, and strings passed from JS to native modules convert faster on iOS.
+- **Renderer**: commits under a `display: 'none'` view no longer re-run layout over the whole surface, and the differ no longer copies its view culling context per child when culling is off.
+- **Yoga**: layout no longer uses `dynamic_cast` for every child, and a quadratic layout time in wrapping flex containers with many lines is fixed.
+- **VirtualizedList**: fewer allocations in the render and scroll path, and no cells state update when the render window does not change.
+- **Animated**: no per-call allocations in string and color interpolation.
+- **Android, Build**: precompiled headers for codegen targets improve compilation time, and C++ `TraceSection` markers now appear in Perfetto and systrace captures.
+- **Android**: `fetch` responses are no longer Base64-encoded for DevTools when no debugger is attached.
+
+### Runtime & Web Spec Alignment
+
+- **Text**: `lineBreak` and `wordBreak` props on Android, the CSS `line-break` and `word-break` properties. `lineBreak` accepts `auto`, `loose`, `normal` and `strict`; `wordBreak` accepts `normal` and `auto-phrase`, which enables phrase-based line breaking on Android 13 and later.
+- **Gradients**: color stops outside the 0–100% range are interpolated instead of clamped, and radial gradient length color stops resolve against the horizontal radius.
+- **Accessibility**: VoiceOver is no longer interrupted by hidden text updates. On iOS, `AccessibilityInfo.isShowBordersEnabled()` and the `showBordersChanged` event expose the Show Borders setting, formerly Button Shapes. On Android, direct progress accessibility actions are supported.
+- **View**: An `experimental_onSafeAreaInsetsChange` prop provides a built-in, low-level API for system safe area insets.
+- **VirtualizedList**: the `ViewabilityConfig` and `ViewabilityConfigCallbackPair` types are exported from the package root.
+- **Hermes**: Hermes profiles no longer lower generators, `for...of`, optional chaining, nullish coalescing or optional catch binding in dev, matching release.
+
+### Native modules
+
+- **Android**: the Activity Result API is supported in native modules, and `onHWKeyEvent` payloads carry `eventTime`.
+- **iOS**: `-[RCTHost jsCallInvoker]` gives access to the React instance's `CallInvoker`, and `launchOptions` and `performanceLogger` module APIs are injectable.
+- **Renderer**: C++ shadow node traits can be evaluated at compile time, and `updateState` supports the `unstable_Immediate` update mode on Android.
+
+### Infrastructure & Dependencies
+
+- **Hermes** moves to 260318099.0.9.
+- **React** 19.3.0.
+- **Android**: Kotlin 2.3.21, NDK r28c, fbjni 0.8.1, Fresco 3.9.0 and AndroidX Activity 1.10.1.
+- **Babel**: `@react-native/babel-preset` reads `enableBabelRuntime` and `babelRuntimeModuleName` from Babel caller data, and `@react-native/metro-babel-transformer` passes Metro's own `@babel/runtime` to it.
+
+## Breaking Changes
+
+React Native 0.89 has breaking changes. Most remove APIs that have been deprecated for several releases. To learn more about what we consider a breaking change, have a look at [this article](/releases/versioning-policy#what-is-a-breaking-change).
+
+### Minimum toolchain requirements
+
+- **Android**: the Gradle plugin's minimum Kotlin API version is now 2.1. The bundled Kotlin version is 2.3.21.
+- **Android**: `targetSdk` is now 37.
+
+### API changes
+
+#### General
+
+- `@react-native/assets-registry` is removed. Use `AssetRegistry` from `react-native` and `@react-native/asset-utils` instead.
+- The `@babel/plugin-transform-destructuring` plugin is turned off, and the default transform profile is now `hermes-stable`.
+- `SectionList` and `VirtualizedSectionList` `scrollToLocation` now account for section headers and sticky headers correctly.
+- An explicit `fadeDuration` is no longer ignored on newly created `Image`s.
+- `TextInput` `blurOnSubmit` is removed. Use `submitBehavior` instead.
+- The deprecated `View` `hasTVPreferredFocus` prop is removed.
+- `ScrollView` `unstable_getScrollParent` is removed. Implement scroll-parent discovery in userland instead.
+- The sample TurboModule is removed from React Native's public API.
+- **C++**: `AccessibilityState::selected` is now `std::optional<bool>`, preserving an unset `selected` instead of coercing it to `false`. The deprecated `react/renderer/graphics/Geometry.h` and `react/renderer/graphics/conversions.h` are removed; include `<React/Graphics.h>` or `<React/RendererCore.h>` instead.
+
+#### Android
+
+- Libraries that ship pre-generated JNI codegen fail to build until they regenerate it with 0.89's codegen. The `JavaTurboModule::invokeJavaMethod` overload with a `cachedMethodID` argument is deprecated, and codegen CMake builds with `-Werror`.
+- The deprecated `rncore.h` is removed; include `FBReactNativeSpec.h` and call `FBReactNativeSpec_ModuleProvider` instead.
+- The experimental split-bundle loading APIs and the legacy `TimingModule.kt` are removed.
+
+#### iOS
+
+- The legacy `RCTNativeAnimatedModule` is removed.
+- The deprecated `bridgelessEnabled` property and the `bridgelessEnabled:` initializers are removed from `RCTRootViewFactoryConfiguration`. Bridgeless is always enabled.
+- `RCTBridgeModule.h` now has nullability annotations. `constantsToExport` is nonnull, so a Swift override declared `-> [AnyHashable : Any]!` no longer compiles: declare it `-> [AnyHashable : Any]`. Module and view registry lookups, `methodsToExport`, promise resolve and reject arguments and weak module properties such as `bridge` are now `nullable`.
+- `+moduleName` is now optional on `RCTBridgeModule`, so a TurboModule resolved via a module provider need not declare it.
+- `ScrollView` and `FlatList` with `contentInsetAdjustmentBehavior="automatic"` now treat `contentContainerStyle` padding as a minimum at safe area edges. Check the spacing of your lists at those edges after you upgrade. See [ScrollView inset handling](/blog/2026/12/09/react-native-0.89#scrollview-inset-handling).
+- With `USE_FRAMEWORKS`, `React-cxxreact` headers install under `cxxreact/` inside its framework. Pods that include `<cxxreact/...>` without calling `install_modules_dependencies` must add `React_cxxreact.framework/Headers` to `HEADER_SEARCH_PATHS`.
+
+#### Removed Legacy Architecture APIs
+
+The following deprecated APIs have been removed in this release:
+
+- **Android**: `DefaultNewArchitectureEntryPoint.bridgelessEnabled`, `fabricEnabled`, `turboModulesEnabled`, `concurrentReactEnabled` and `isConfigurationValid` are removed, along with the three-argument `load(...)` overload. Bridgeless is always enabled in the New Architecture.
+- **iOS**: The `RCTBridge` initializers and the per-module `RCTBridge` accessors
+- **iOS**: `RCTBridgeDelegate` `sourceURLForBridge:`
+- **iOS**: The `RCTFabricSurface` bridge initializer and the `RCTBridge` surface-presenter category
+- **iOS**: The `RCTModuleData` class and its call-invoker provider protocol
+- **iOS**: `RCTTimingModule`
+- **iOS**: The `RCTBridge (Inspector)` category and the `RCTCxxBridgeDelegate` protocol
+- **iOS**: The dead `RCTBridge` flag functions and `batchDidComplete`
+- **iOS**: The `RCTProfile` systrace API
+- **iOS**: `RCTInstanceSetRuntimeDiagnosticFlags` and `RCTInstanceRuntimeDiagnosticFlags`
+
+### Packages & tooling
+
+- `@react-native/community-cli-plugin` is no longer auto-detected from `react-native`. It must be listed in `devDependencies`.
+- The platform registration config for the Community CLI is removed from the `react-native` package. No action is necessary if you use `@react-native-community/cli` 21.x.
+- **Metro 0.88** changes how `"exports"` resolves, and custom resolvers must now pass any `metro:` specifiers they don't handle to `context.resolveRequest`. See the [Metro 0.88.0 release notes](https://github.com/react/metro/releases/tag/v0.88.0) for these and the other breaking changes.
+
+Read the full list of breaking changes in the [CHANGELOG for 0.89](https://github.com/react/react-native/blob/main/CHANGELOG.md#v0890).
+
+## Deprecations
+
+The following APIs have been deprecated and are due for removal in a future release of React Native:
+
+- `unstable_batchedUpdates`: a no-op since 0.86. React batches updates automatically, so call the callback directly.
+- **Android** `UIManager`: the legacy View-based surface lifecycle methods.
+- **Android** `JavaTurboModule::invokeJavaMethod`: the overload with a `cachedMethodID` argument.
+- **iOS** `RCTBridge`: `bundleURL`, `setRCTTurboModuleRegistry:`, `bridgeModuleDecorator` and the remaining unused old-architecture APIs, ahead of removal. The never-posted invalidation notifications still observed by Skia and Reanimated are deprecated as well.
+- **iOS** `-[RCTSurfacePresenter addObserver:]`: use `RCTMountingTransactionObserverCoordinator` instead.
+
+## Acknowledgements
+
+React Native 0.89 contains 903 commits from 134 contributors. Thanks for all your hard work!
+
+We want to send a special thank you to those community members that shipped significant contributions in this release.
+
+- [Jakub Piasecki](https://github.com/j-piasecki) for the strict C++ API work and the umbrella headers
+- [Christoph Purrer](https://github.com/christophpurrer) for legacy architecture cleanup and the Native Animated migration on iOS
+- [Dawid Małecki](https://github.com/coado) for the strict C++ API opt-ins for CocoaPods and Swift Package Manager
+- [Christian Falch](https://github.com/chrfalch) for the Swift Package Manager improvements
+- [Alex Hunt](https://x.com/huntie) for the iPhone Duo improvements and React Native DevTools features
+- [Gregory Moskaliuk](https://github.com/hryhoriiK97) for the performance work on touch events, TurboModule calls and text layout
+- [Janic Duplessis](https://github.com/janicduplessis) for `experimental_onSafeAreaInsetsChange` and the shareable Metro transform cache
+
+## Upgrade to 0.89
+
+:::info
+
+0.89 is now the latest stable version of React Native and 0.86.x moves to unsupported. For more information see [React Native's support policy](https://github.com/reactwg/react-native-releases/blob/main/docs/support.md).
+
+:::
+
+#### Upgrading
+
+Please use the [React Native Upgrade Helper](https://react-native-community.github.io/upgrade-helper/) to view code changes between React Native versions for existing projects, in addition to the [Upgrading docs](/docs/upgrading).
+
+#### Create a new project
+
+```sh
+npx @react-native-community/cli@latest init MyProject --version latest
+```
+
+#### Expo
+
+For Expo projects, React Native 0.89 will be available as part of the Expo SDK 59 releases.

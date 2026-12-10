@@ -77,6 +77,9 @@
 /docs/next/native-modules-*         /docs/next/legacy/native-modules-:splat
 /docs/next/native-components-*      /docs/next/legacy/native-components-:splat
 
+# Renamed debugging pages
+/docs/next/other-debugging-methods   /docs/next/other-debugging-features
+
 # Changed blog post dates
 /blog/2021/03/11/version-0.64   /blog/2021/03/12/version-0.64
 

@@ -7,13 +7,13 @@ title: Settings
 
 ## Example
 
-```SnackPlayer name=Settings%20Example&supportedPlatforms=ios
+```SnackPlayer name=Settings%20Example&supportedPlatforms=ios&ext=tsx
 import {useState} from 'react';
 import {Button, Settings, StyleSheet, Text} from 'react-native';
 import {SafeAreaView, SafeAreaProvider} from 'react-native-safe-area-context';
 
 const App = () => {
-  const [data, setData] = useState(() => Settings.get('data'));
+  const [data, setData] = useState(() => Settings.get<string>('data'));
 
   return (
     <SafeAreaProvider>
@@ -99,5 +99,5 @@ static watchKeys(keys: string | array<string>, callback: () => void): number;
 Subscribe to be notified when the value for any of the keys specified by the `keys` parameter has been changed in `NSUserDefaults`. Returns a `watchId` number that may be used with `clearWatch()` to unsubscribe.
 
 :::note
-`watchKeys()` by design ignores internal `set()` calls and fires callback only on changes preformed outside of React Native code.
+`watchKeys()` by design ignores internal `set()` calls and fires callback only on changes performed outside of React Native code.
 :::
