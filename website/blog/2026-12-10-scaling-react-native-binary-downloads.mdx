@@ -1,0 +1,62 @@
+---
+title: 'Scaling React Native Binary Downloads with a Maven Proxy'
+authors: [kmagiera]
+tags: [announcement]
+date: 2026-12-07
+image: /blog/assets/maven-proxy-card.png
+---
+
+import ThemedImage from '@theme/ThemedImage';
+
+We're introducing a caching proxy at `repo.reactnative.dev` to help distribute React Native's precompiled binaries. Working with Sonatype and with support from the React Foundation, we're changing how these downloads are delivered as demand grows. The proxy is already serving over 240 TB of data and handling more than 12 million requests a week.
+
+{/* truncate */}
+
+## Growing faster with coding agents
+
+Download traffic and the number of React Native installations continue to grow, and over the past year that growth has sped up sharply: the react-native package went from 0.63 million downloads a day on npm in November 2025 to 3.05 million a day in November 2026. We believe much of this growth comes from developers working with AI coding agents. Coding agents have made building apps much more accessible, and the number of new projects, whether personal apps, proofs of concept or new products, is accelerating. More projects and more commits landing each day mean more work for CI systems, a common source of dependency downloads. On top of that, agents' work can be parallelized more effectively. A single developer with several agents can produce many more downloads than before, as each agent installs dependencies or builds the app as part of its work, often in a fresh cloud sandbox or CI runner.
+
+<figure>
+  <ThemedImage
+    alt="Bar chart of average daily downloads of the react-native package on npm per month, from about 44 thousand in January 2020 to 0.63 million in November 2025 and 3.05 million in November 2026."
+    sources={{
+      light: '/blog/assets/maven-proxy-npm-downloads.svg',
+      dark: '/blog/assets/maven-proxy-npm-downloads_dark.svg',
+    }}
+  />
+  <figcaption>
+    Average daily downloads of the react-native package on npm,
+    per month.
+  </figcaption>
+</figure>
+
+## Distributing precompiled binaries at scale
+
+With precompiled binaries, builds don't have to compile React Native from source, so they're shorter on developers' machines and on CI. Android developers have benefited from this approach for years, with [React Native 0.71 introducing a Maven Central distribution model](/blog/2023/01/12/version-071#new-architecture) that also reduced build times for the New Architecture. More recently, we've brought those benefits to iOS, from precompiled dependencies in 0.80 to [precompiled React Native in 0.81](/blog/2025/08/12/react-native-0.81#experimental-precompiled-ios-builds), [enabled by default in 0.84](/blog/2026/02/11/react-native-0.84#precompiled-binaries-on-ios-by-default).
+
+[Maven Central](https://central.sonatype.com/) has played an important role in making these binaries available. [Sonatype](https://www.sonatype.com/), which operates the repository, has been a great partner in supporting React Native. But our native artifacts create a different distribution workload from the Java packages Maven Central was originally built around.
+
+A big part of that difference is what we need to deliver for development. Native debug symbols can take up more space than the compiled code itself, and packages include binaries for multiple architectures. For perspective, React Native core's Android release library is [around **7 MB** for ARM64](https://zenn.dev/tellernovel_inc/articles/77c6fde8451e03), while the complete [Android debug package for React Native 0.86.3](https://repo.maven.apache.org/maven2/com/facebook/react/react-android/0.86.3/) is around **279 MB** to download. The development package includes the code and symbols needed to build and debug across architectures, while a release app includes only the code needed for its target device.
+
+While coding agents are driving up the number of downloads, we're releasing new versions of React Native and Hermes more frequently, increasing the number of artifacts we need to host and distribute alongside existing releases. Delivering these large files at that scale placed a substantial bandwidth and cost burden on Maven Central. Together with Sonatype, we needed a way to take the load off Maven Central's infrastructure without any changes to React Native itself, so we can deliver artifacts for the existing versions, including those generating the most download traffic.
+
+## Taking on binary distribution
+
+Supporting the infrastructure that React Native developers rely on is part of the React Foundation's work. With its support, we built `repo.reactnative.dev` and worked with Sonatype to move delivery of React Native and Hermes binaries to our repository, while keeping existing builds working as before.
+
+That transition has already happened. Maven Central [automatically redirects requests for these binaries](https://central.sonatype.org/faq/429-operational-dependencies/#known-redirected-artifacts) to `repo.reactnative.dev`, so if you're running React Native builds locally or on the CI, the binaries are already being delivered to you by our infrastructure. There are no dependency URLs to update or new installation steps to follow. If you haven't noticed the change, that's the intended experience.
+
+<figure>
+  <ThemedImage
+    alt="Chart of daily requests and data served by repo.reactnative.dev from August 30 to December 9, 2026. Requests grow from a few thousand a day to over two million, and data served grows to over 40 TB a day, with dips on weekends."
+    sources={{
+      light: '/blog/assets/maven-proxy-traffic.svg',
+      dark: '/blog/assets/maven-proxy-traffic_dark.svg',
+    }}
+  />
+  <figcaption>
+    Requests and data served by repo.reactnative.dev per day.
+  </figcaption>
+</figure>
+
+The repository is already handling **over two million requests** and delivering over **40 TB of data** on busy days to developers and CI systems around the world. Thank you to Sonatype for helping make this possible and for its continued support of React Native. This work is one way the React Foundation is investing in the infrastructure everyone who uses React Native relies on.
