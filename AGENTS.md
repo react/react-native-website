@@ -26,6 +26,7 @@
 
 ## Development and validation
 
+- When creating a commit, use `git commit -s` to add your own `Signed-off-by` trailer and comply with the Developer Certificate of Origin (DCO).
 - Install dependencies from the repository root with `yarn` (Yarn Classic, version 1).
 - Start the site with `yarn start`; build it with `yarn build`.
 - Run the repository ESLint checks with `yarn lint`.
