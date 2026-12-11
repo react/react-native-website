@@ -110,6 +110,63 @@ const styles = StyleSheet.create({
 export default App;
 ```
 
+## Replacing Touchable components
+
+Use `Pressable` to replace the deprecated Touchable components. These examples show common equivalents, adjust the styles and interaction feedback to match your app.
+
+### `TouchableOpacity`
+
+Set the opacity based on the `pressed` state:
+
+```tsx
+<Pressable
+  onPress={onPress}
+  style={({pressed}) => [
+    styles.button,
+    {backgroundColor: '#61DAFB', opacity: pressed ? 0.2 : 1},
+  ]}>
+  <Text>Press me</Text>
+</Pressable>
+```
+
+### `TouchableHighlight`
+
+Change the background color while pressed to create an underlay effect:
+
+```tsx
+<Pressable
+  onPress={onPress}
+  style={({pressed}) => [
+    styles.button,
+    {backgroundColor: pressed ? '#087EA4' : '#61DAFB'},
+  ]}>
+  <Text>Press me</Text>
+</Pressable>
+```
+
+### `TouchableNativeFeedback`
+
+Use `android_ripple` to show a ripple effect on Android:
+
+```tsx
+<Pressable
+  onPress={onPress}
+  android_ripple={{color: '#61DAFB'}}
+  style={styles.button}>
+  <Text>Press me</Text>
+</Pressable>
+```
+
+### `TouchableWithoutFeedback`
+
+Use `Pressable` without a pressed style when you do not want visual feedback:
+
+```tsx
+<Pressable onPress={onPress}>
+  <Text>Press me</Text>
+</Pressable>
+```
+
 ## Props
 
 ### `android_disableSound` <div className="label android">Android</div>
