@@ -16,6 +16,11 @@ Pressable is a Core Component wrapper that can detect various stages of press in
 On an element wrapped by `Pressable`:
 
 - [`onPressIn`](#onpressin) is called when a press is activated.
+
+  :::note
+  A `Pressable` inside a `ScrollView` waits 130 milliseconds before calling `onPressIn`. This gives the scroll view time to take over the touch before press feedback appears. The delay does not apply outside a `ScrollView`.
+  :::
+
 - [`onPressOut`](#onpressout) is called when the press gesture is deactivated.
 
 After pressing [`onPressIn`](#onpressin), one of two things will happen:
@@ -193,14 +198,6 @@ Either children or a function that receives a boolean reflecting whether the com
 | ------------------------ |
 | [React Node](react-node) |
 
-### `unstable_pressDelay`
-
-Duration (in milliseconds) to wait after press down before calling `onPressIn`.
-
-| Type   |
-| ------ |
-| number |
-
 ### `delayLongPress`
 
 Duration (in milliseconds) from `onPressIn` before `onLongPress` is called.
@@ -304,6 +301,14 @@ Used only for documentation or testing (e.g. snapshot testing).
 | Type    | Default |
 | ------- | ------- |
 | boolean | `false` |
+
+### `unstable_pressDelay`
+
+Duration (in milliseconds) to wait after press down before calling `onPressIn`. This prop overrides the default 130-millisecond delay for a `Pressable` inside a `ScrollView` when the scroll view press delay is enabled, set it to `0` to restore previous default bechaviour.
+
+| Type   |
+| ------ |
+| number |
 
 ## Type Definitions
 
