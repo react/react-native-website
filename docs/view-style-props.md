@@ -538,17 +538,17 @@ For more granular control over what should be blending together see [isolation](
 - `luminosity`: Creates a color with the luminosity of the source color and the hue and saturation of the backdrop color. This produces an inverse effect to that of the Color mode.
 - `plus-lighter`: Adds the source and destination color channels, clamping each at maximum value.
 
-| Type                                                                                                                                                                                                                                                   |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| enum(`'normal'`, `'multiply'`, `'screen'`, `'overlay'`, `'darken'`, `'lighten'`, `'color-dodge'`, `'color-burn'`, `'hard-light'`, `'soft-light'`, `'difference'`, `'exclusion'`, `'hue'`, `'saturation'`, `'color'`, `'luminosity'`, `'plus-lighter'`) |
+| Type                                                                                                                                                                                                                                                   | Default    |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------- |
+| enum(`'normal'`, `'multiply'`, `'screen'`, `'overlay'`, `'darken'`, `'lighten'`, `'color-dodge'`, `'color-burn'`, `'hard-light'`, `'soft-light'`, `'difference'`, `'exclusion'`, `'hue'`, `'saturation'`, `'color'`, `'luminosity'`, `'plus-lighter'`) | `'normal'` |
 
 ---
 
 ### `opacity`
 
-| Type   |
-| ------ |
-| number |
+| Type   | Default |
+| ------ | ------- |
+| number | `1.0`   |
 
 ---
 
@@ -588,9 +588,9 @@ Sets the amount of space between an outline and the bounds of an element. Does n
 
 Sets the style of an element's outline. See [web documentation](https://developer.mozilla.org/en-US/docs/Web/CSS/outline-style) for more details.
 
-| Type                                    |
-| --------------------------------------- |
-| enum(`'solid'`, `'dotted'`, `'dashed'`) |
+| Type                                    | Default   |
+| --------------------------------------- | --------- |
+| enum(`'solid'`, `'dotted'`, `'dashed'`) | `'solid'` |
 
 ---
 
