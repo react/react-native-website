@@ -84,3 +84,10 @@ From [`Node`](https://developer.mozilla.org/en-US/docs/Web/API/Node):
   - [`getRootNode()`](https://developer.mozilla.org/en-US/docs/Web/API/Node/getRootNode)
     - ℹ️ Will return a reference to itself if the component is not mounted.
   - [`hasChildNodes()`](https://developer.mozilla.org/en-US/docs/Web/API/Node/hasChildNodes)
+
+From [`EventTarget`](https://developer.mozilla.org/en-US/docs/Web/API/EventTarget):
+
+- Methods
+  - [`addEventListener()`](https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/addEventListener)
+  - [`removeEventListener()`](https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/removeEventListener)
+  - [`dispatchEvent()`](https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/dispatchEvent)
