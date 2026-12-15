@@ -115,18 +115,34 @@ Register a headless task which can be cancelled. A headless task is a bit of cod
 ```tsx
 static registerComponent(
   appKey: string,
-  getComponentFunc: ComponentProvider,
-  section?: boolean,
+  componentProvider: ComponentProvider,
+  rootConfigOrDeprecatedSection?: RootConfig | boolean,
 ): string;
 ```
 
+Registers a root component for the given app key. The native system can then run the app by calling `runApplication` with the same key.
+
 **Parameters:**
 
-| Name                                                                   | Type              |
-| ---------------------------------------------------------------------- | ----------------- |
-| appKey <div className="label basic required">Required</div>            | string            |
-| componentProvider <div className="label basic required">Required</div> | ComponentProvider |
-| section                                                                | boolean           |
+| Name                                                                   | Type                                                     | Description                                                                                     |
+| ---------------------------------------------------------------------- | -------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| appKey <div className="label basic required">Required</div>            | string                                                   | The key used to run the app.                                                                    |
+| componentProvider <div className="label basic required">Required</div> | ComponentProvider                                        | A function that returns the root component.                                                     |
+| rootConfigOrDeprecatedSection                                          | [RootConfig](appregistry#rootconfig) <br/>or<br/>boolean | Options for the React root created for this app. Options you don't provide keep their defaults. |
+
+For example, to send uncaught render errors to your own error reporting service:
+
+```tsx
+AppRegistry.registerComponent('Appname', () => App, {
+  onUncaughtError(error, errorInfo) {
+    reportError(error, errorInfo.componentStack);
+  },
+});
+```
+
+:::warning[Deprecated]
+Passing a boolean as the third argument to register a section is deprecated and logs a warning. Use [`registerSection()`](appregistry#registersection) instead.
+:::
 
 ---
 
@@ -187,15 +203,19 @@ static registerRunnable(appKey: string, func: Runnable): string;
 static registerSection(
   appKey: string,
   component: ComponentProvider,
+  renderRootOptions?: RootConfig,
 );
 ```
 
+Registers a component as a navigable section.
+
 **Parameters:**
 
-| Name                                                           | Type              |
-| -------------------------------------------------------------- | ----------------- |
-| appKey <div className="label basic required">Required</div>    | string            |
-| component <div className="label basic required">Required</div> | ComponentProvider |
+| Name                                                           | Type                                 |
+| -------------------------------------------------------------- | ------------------------------------ |
+| appKey <div className="label basic required">Required</div>    | string                               |
+| component <div className="label basic required">Required</div> | ComponentProvider                    |
+| renderRootOptions                                              | [RootConfig](appregistry#rootconfig) |
 
 ---
 
@@ -305,15 +325,16 @@ Application configuration for the `registerConfig` method.
 
 **Properties:**
 
-| Name                                                        | Type              |
-| ----------------------------------------------------------- | ----------------- |
-| appKey <div className="label basic required">Required</div> | string            |
-| component                                                   | ComponentProvider |
-| run                                                         | function          |
-| section                                                     | boolean           |
+| Name                                                        | Type                                 |
+| ----------------------------------------------------------- | ------------------------------------ |
+| appKey <div className="label basic required">Required</div> | string                               |
+| component                                                   | ComponentProvider                    |
+| run                                                         | function                             |
+| section                                                     | boolean                              |
+| renderRootOptions                                           | [RootConfig](appregistry#rootconfig) |
 
 :::note
-Every config is expected to set either `component` or `run` function.
+Every config is expected to set either `component` or `run` function. `renderRootOptions` only applies to configs that set `component`.
 :::
 
 ### Registry
@@ -328,6 +349,27 @@ Every config is expected to set either `component` or `run` function.
 | --------- | ------------------------------------------ |
 | runnables | array of [Runnables](appregistry#runnable) |
 | sections  | array of strings                           |
+
+### RootConfig
+
+Options for the React root that React Native creates when it runs a registered component. They match the `identifierPrefix` and error handler options of React's [`createRoot`](https://react.dev/reference/react-dom/client/createRoot#parameters). If you don't provide an option, React Native uses its default.
+
+| Type   |
+| ------ |
+| object |
+
+**Properties:**
+
+| Name               | Type     | Description                                                                                                                                                                                      |
+| ------------------ | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| onUncaughtError    | function | Called when an error is thrown and not caught by an error boundary. Receives the error and an object with `componentStack`. By default, React Native reports the error as a fatal exception.     |
+| onCaughtError      | function | Called when an error boundary catches an error. Receives the error and an object with `componentStack` and `errorBoundary`. By default, React Native reports the error as a non-fatal exception. |
+| onRecoverableError | function | Called when React automatically recovers from an error. Receives the error and an object with `componentStack`. By default, React Native logs the error as a warning.                            |
+| identifierPrefix   | string   | A prefix for IDs generated by [`useId`](https://react.dev/reference/react/useId). Use it to avoid ID conflicts when you run multiple roots at the same time. Defaults to an empty string.        |
+
+:::note
+A custom handler replaces the default one. For example, if you provide `onUncaughtError`, React Native no longer reports uncaught errors as fatal exceptions, so they don't show in LogBox. Your handler is responsible for reporting them.
+:::
 
 ### Runnable
 
