@@ -81,7 +81,7 @@ static addListener: (
 
 The `addListener` function connects a JavaScript function to an identified native keyboard notification event.
 
-This function then returns the reference to the listener.
+This function returns an `EventSubscription`. Call its `remove()` method to stop listening.
 
 **Parameters:**
 
@@ -103,7 +103,11 @@ This can be any of the following:
 
 :::note
 Only `keyboardDidShow` and `keyboardDidHide` events are available on Android. The events will not be fired when using Android 10 or below if your activity has `android:windowSoftInputMode` set to `adjustResize` or `adjustNothing`.
+
+On Android, `keyboardDidShow` is fired again when the keyboard height changes while it is visible, for example when an emoji panel is opened.
 :::
+
+The listener receives a [`KeyboardEvent`](#keyboardevent) object.
 
 ---
 
@@ -117,13 +121,15 @@ Dismisses the active keyboard and removes focus.
 
 ---
 
-### `scheduleLayoutAnimation`
+### `scheduleLayoutAnimation()`
 
 ```tsx
 static scheduleLayoutAnimation(event: KeyboardEvent);
 ```
 
-Useful for syncing TextInput (or other keyboard accessory view) size of position changes with keyboard movements.
+Useful for syncing TextInput (or other keyboard accessory view) size or position changes with keyboard movements.
+
+It does nothing when `event.duration` is `0`, which is always the case on Android.
 
 ---
 
@@ -143,4 +149,35 @@ Whether the keyboard is last known to be visible.
 static metrics(): KeyboardMetrics | undefined;
 ```
 
-Return the metrics of the soft-keyboard if visible.
+Return the [metrics](#keyboardmetrics) of the soft-keyboard if visible.
+
+---
+
+## Type Definitions
+
+### KeyboardEvent
+
+The object passed to `addListener()` listeners and to `scheduleLayoutAnimation()`.
+
+**Properties:**
+
+| Name                                                                    | Type                                                                 | Description                                                                 |
+| ----------------------------------------------------------------------- | -------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| duration                                                                | number                                                               | Duration of the keyboard animation, in milliseconds. Always `0` on Android. |
+| easing                                                                  | `'easeIn'`, `'easeInEaseOut'`, `'easeOut'`, `'linear'`, `'keyboard'` | Easing curve of the keyboard animation. Always `'keyboard'` on Android.     |
+| endCoordinates                                                          | `KeyboardMetrics`                                                    | Frame of the keyboard when the animation ends.                              |
+| startCoordinates <div className="label basic ios">iOS</div>             | `KeyboardMetrics`                                                    | Frame of the keyboard when the animation starts.                            |
+| isEventFromThisApp <div className="label basic two-lines ios">iOS</div> | boolean                                                              | Whether the event originated in this app.                                   |
+
+### KeyboardMetrics
+
+A frame of the keyboard.
+
+**Properties:**
+
+| Name    | Type   | Description                         |
+| ------- | ------ | ----------------------------------- |
+| screenX | number | X coordinate of the keyboard frame. |
+| screenY | number | Y coordinate of the keyboard frame. |
+| width   | number | Width of the keyboard frame.        |
+| height  | number | Height of the keyboard frame.       |
