@@ -606,6 +606,16 @@ Some other `View` wants to become a responder and is asking this `View` to relea
 
 ---
 
+### `onStartShouldSetResponder`
+
+Returns `true` if the `Text` element wants to become the responder on the start of a touch.
+
+| Type                                                      |
+| --------------------------------------------------------- |
+| `md ({nativeEvent: [PressEvent](pressevent)}) => boolean` |
+
+---
+
 ### `onStartShouldSetResponderCapture`
 
 If a parent `View` wants to prevent a child `View` from becoming a responder on a touch start, it should have this handler which returns `true`.
