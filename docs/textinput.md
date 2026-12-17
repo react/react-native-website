@@ -564,6 +564,24 @@ Support the following values:
 | --------------------------------------------------------------------------- |
 | enum('decimal', 'email', 'none', 'numeric', 'search', 'tel', 'text', 'url') |
 
+<details>
+<summary>Keyboard previews</summary>
+
+Screenshots from the iOS 26.5 Simulator and an Android 15 emulator with their default keyboards. Keyboards can look different depending on the OS version, language, and keyboard app.
+
+| Value     | iOS                                                                                                                         | Android                                                                                                                             |
+| --------- | --------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `none`    | No keyboard is shown.                                                                                                       | No keyboard is shown.                                                                                                               |
+| `text`    | <img src="/docs/assets/TextInput/ios-keyboardType-default.webp" width="195" alt="iOS keyboard for inputMode text" />        | <img src="/docs/assets/TextInput/android-keyboardType-default.webp" width="220" alt="Android keyboard for inputMode text" />        |
+| `decimal` | <img src="/docs/assets/TextInput/ios-keyboardType-numeric.webp" width="195" alt="iOS keyboard for inputMode decimal" />     | <img src="/docs/assets/TextInput/android-keyboardType-numeric.webp" width="220" alt="Android keyboard for inputMode decimal" />     |
+| `numeric` | <img src="/docs/assets/TextInput/ios-keyboardType-number-pad.webp" width="195" alt="iOS keyboard for inputMode numeric" />  | Same as `decimal`                                                                                                                   |
+| `tel`     | <img src="/docs/assets/TextInput/ios-keyboardType-phone-pad.webp" width="195" alt="iOS keyboard for inputMode tel" />       | <img src="/docs/assets/TextInput/android-keyboardType-phone-pad.webp" width="220" alt="Android keyboard for inputMode tel" />       |
+| `search`  | <img src="/docs/assets/TextInput/ios-keyboardType-web-search.webp" width="195" alt="iOS keyboard for inputMode search" />   | Same as `text`                                                                                                                      |
+| `email`   | <img src="/docs/assets/TextInput/ios-keyboardType-email-address.webp" width="195" alt="iOS keyboard for inputMode email" /> | <img src="/docs/assets/TextInput/android-keyboardType-email-address.webp" width="220" alt="Android keyboard for inputMode email" /> |
+| `url`     | <img src="/docs/assets/TextInput/ios-keyboardType-url.webp" width="195" alt="iOS keyboard for inputMode url" />             | Same as `text`                                                                                                                      |
+
+</details>
+
 ---
 
 ### `keyboardAppearance` <div className="label ios">iOS</div>
