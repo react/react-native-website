@@ -580,7 +580,7 @@ Determines the color of the keyboard.
 
 Determines which keyboard to open, e.g.`numeric`.
 
-See screenshots of all the types [here](https://davidl.fr/blog/keyboard-react-native-ios-android#all-react-native-keyboard-type-examples-i-os-on-the-left-android-on-the-right).
+Expand **Keyboard previews** below to see each keyboard on iOS and Android.
 
 The following values work across platforms:
 
@@ -611,6 +611,31 @@ The following values work on Android only:
 | Type                                                                                                                                                                                                    |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | enum('default', 'email-address', 'numeric', 'phone-pad', 'ascii-capable', 'numbers-and-punctuation', 'url', 'number-pad', 'name-phone-pad', 'decimal-pad', 'twitter', 'web-search', 'visible-password') |
+
+<details>
+<summary>Keyboard previews</summary>
+
+Screenshots from the iOS 26.5 Simulator and an Android 15 emulator with their default keyboards. Keyboards can look different depending on the OS version, language, and keyboard app.
+
+| Value                     | iOS                                                                                                                                                        | Android                                                                                                                                        |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `default`                 | <img src="/docs/assets/TextInput/ios-keyboardType-default.webp" width="195" alt="iOS keyboard for keyboardType default" />                                 | <img src="/docs/assets/TextInput/android-keyboardType-default.webp" width="220" alt="Android keyboard for keyboardType default" />             |
+| `email-address`           | <img src="/docs/assets/TextInput/ios-keyboardType-email-address.webp" width="195" alt="iOS keyboard for keyboardType email-address" />                     | <img src="/docs/assets/TextInput/android-keyboardType-email-address.webp" width="220" alt="Android keyboard for keyboardType email-address" /> |
+| `numeric`                 | <img src="/docs/assets/TextInput/ios-keyboardType-numeric.webp" width="195" alt="iOS keyboard for keyboardType numeric" />                                 | <img src="/docs/assets/TextInput/android-keyboardType-numeric.webp" width="220" alt="Android keyboard for keyboardType numeric" />             |
+| `phone-pad`               | <img src="/docs/assets/TextInput/ios-keyboardType-phone-pad.webp" width="195" alt="iOS keyboard for keyboardType phone-pad" />                             | <img src="/docs/assets/TextInput/android-keyboardType-phone-pad.webp" width="220" alt="Android keyboard for keyboardType phone-pad" />         |
+| `ascii-capable`           | <img src="/docs/assets/TextInput/ios-keyboardType-ascii-capable.webp" width="195" alt="iOS keyboard for keyboardType ascii-capable" />                     | iOS only. Shows the `default` keyboard.                                                                                                        |
+| `numbers-and-punctuation` | <img src="/docs/assets/TextInput/ios-keyboardType-numbers-and-punctuation.webp" width="195" alt="iOS keyboard for keyboardType numbers-and-punctuation" /> | iOS only. Shows the `default` keyboard.                                                                                                        |
+| `url`                     | <img src="/docs/assets/TextInput/ios-keyboardType-url.webp" width="195" alt="iOS keyboard for keyboardType url" />                                         | Same as `default`                                                                                                                              |
+| `number-pad`              | <img src="/docs/assets/TextInput/ios-keyboardType-number-pad.webp" width="195" alt="iOS keyboard for keyboardType number-pad" />                           | Same as `numeric`                                                                                                                              |
+| `name-phone-pad`          | Same as `default`                                                                                                                                          | iOS only. Shows the `default` keyboard.                                                                                                        |
+| `decimal-pad`             | Same as `numeric`                                                                                                                                          | Same as `numeric`                                                                                                                              |
+| `twitter`                 | <img src="/docs/assets/TextInput/ios-keyboardType-twitter.webp" width="195" alt="iOS keyboard for keyboardType twitter" />                                 | iOS only. Shows the `default` keyboard.                                                                                                        |
+| `web-search`              | <img src="/docs/assets/TextInput/ios-keyboardType-web-search.webp" width="195" alt="iOS keyboard for keyboardType web-search" />                           | iOS only. Shows the `default` keyboard.                                                                                                        |
+| `visible-password`        | Android only. Shows the `default` keyboard.                                                                                                                | Same as `default`                                                                                                                              |
+
+On Android, `url` sets the URL input type, but the keyboard in these screenshots shows its standard layout.
+
+</details>
 
 ---
 
@@ -926,6 +951,29 @@ The following values work on iOS only:
 | Type                                                                                                                              |
 | --------------------------------------------------------------------------------------------------------------------------------- |
 | enum('done', 'go', 'next', 'search', 'send', 'none', 'previous', 'default', 'emergency-call', 'google', 'join', 'route', 'yahoo') |
+
+<details>
+<summary>Keyboard previews</summary>
+
+Screenshots from the iOS 26.5 Simulator and an Android 15 emulator with their default keyboards. Keyboards can look different depending on the OS version, language, and keyboard app.
+
+| Value            | iOS                                                                                                                                        | Android                                                                                                                                |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `done`           | <img src="/docs/assets/TextInput/ios-returnKeyType-done.webp" width="195" alt="iOS keyboard for returnKeyType done" />                     | <img src="/docs/assets/TextInput/android-returnKeyType-done.webp" width="220" alt="Android keyboard for returnKeyType done" />         |
+| `go`             | <img src="/docs/assets/TextInput/ios-returnKeyType-go.webp" width="195" alt="iOS keyboard for returnKeyType go" />                         | <img src="/docs/assets/TextInput/android-returnKeyType-go.webp" width="220" alt="Android keyboard for returnKeyType go" />             |
+| `next`           | <img src="/docs/assets/TextInput/ios-returnKeyType-next.webp" width="195" alt="iOS keyboard for returnKeyType next" />                     | <img src="/docs/assets/TextInput/android-returnKeyType-next.webp" width="220" alt="Android keyboard for returnKeyType next" />         |
+| `search`         | <img src="/docs/assets/TextInput/ios-returnKeyType-search.webp" width="195" alt="iOS keyboard for returnKeyType search" />                 | <img src="/docs/assets/TextInput/android-returnKeyType-search.webp" width="220" alt="Android keyboard for returnKeyType search" />     |
+| `send`           | <img src="/docs/assets/TextInput/ios-returnKeyType-send.webp" width="195" alt="iOS keyboard for returnKeyType send" />                     | <img src="/docs/assets/TextInput/android-returnKeyType-send.webp" width="220" alt="Android keyboard for returnKeyType send" />         |
+| `none`           | Android only. Shows the plain return key.                                                                                                  | <img src="/docs/assets/TextInput/android-returnKeyType-none.webp" width="220" alt="Android keyboard for returnKeyType none" />         |
+| `previous`       | Android only. Shows the plain return key.                                                                                                  | <img src="/docs/assets/TextInput/android-returnKeyType-previous.webp" width="220" alt="Android keyboard for returnKeyType previous" /> |
+| `default`        | <img src="/docs/assets/TextInput/ios-returnKeyType-default.webp" width="195" alt="iOS keyboard for returnKeyType default" />               | iOS only. Shows the done key.                                                                                                          |
+| `emergency-call` | <img src="/docs/assets/TextInput/ios-returnKeyType-emergency-call.webp" width="195" alt="iOS keyboard for returnKeyType emergency-call" /> | iOS only. Shows the done key.                                                                                                          |
+| `google`         | Same as `search`                                                                                                                           | iOS only. Shows the done key.                                                                                                          |
+| `join`           | Same as `go`                                                                                                                               | iOS only. Shows the done key.                                                                                                          |
+| `route`          | Same as `go`                                                                                                                               | iOS only. Shows the done key.                                                                                                          |
+| `yahoo`          | Same as `search`                                                                                                                           | iOS only. Shows the done key.                                                                                                          |
+
+</details>
 
 ### `rejectResponderTermination` <div className="label ios">iOS</div>
 
