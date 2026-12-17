@@ -1,10 +1,10 @@
 ---
 id: touchableopacity
-title: TouchableOpacity
+title: '🗑️ TouchableOpacity'
 ---
 
-:::tip
-If you're looking for a more extensive and future-proof way to handle touch-based input, check out the [Pressable](pressable.md) API.
+:::warning[Deprecated]
+`TouchableOpacity` is deprecated. Use [Pressable](pressable.md) instead.
 :::
 
 A wrapper for making views respond properly to touches. On press down, the opacity of the wrapped view is decreased, dimming it.

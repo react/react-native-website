@@ -276,7 +276,7 @@ See the [Accessibility guide](accessibility.md#accessibility-actions) for more i
 
 ### `onAccessibilityAction`
 
-Invoked when the user performs the accessibility actions. The only argument to this function is an event containing the name of the action to perform.
+Invoked when the user performs an accessibility action. The event includes the action name. For the Android `setProgress` action, it may also include the requested numeric value.
 
 See the [Accessibility guide](accessibility.md#accessibility-actions) for more information.
 
@@ -446,6 +446,26 @@ Used to locate this view from native code. Has precedence over `nativeID` prop.
 | Type   |
 | ------ |
 | string |
+
+---
+
+### `lineBreak` <div className="label android">Android</div>
+
+Sets the strictness of line-breaking rules, including which characters can start or end a line in Chinese and Japanese text. Available on Android 13 (API level 33) and later, ignored on earlier Android versions.
+
+| Type                                              | Default  |
+| ------------------------------------------------- | -------- |
+| enum(`'auto'`, `'loose'`, `'normal'`, `'strict'`) | `'auto'` |
+
+---
+
+### `lineBreakStrategyIOS` <div className="label ios">iOS</div>
+
+Set line break strategy on iOS 14+. Possible values are `none`, `standard`, `hangul-word` and `push-out`.
+
+| Type                                                        | Default  |
+| ----------------------------------------------------------- | -------- |
+| enum(`'none'`, `'standard'`, `'hangul-word'`, `'push-out'`) | `'none'` |
 
 ---
 
@@ -621,6 +641,8 @@ If a parent `View` wants to prevent a child `View` from becoming a responder on 
 
 Invoked on Text layout change.
 
+The event arrives after the text is drawn. To read the lines before the first frame is drawn, call [`getTextLayout()`](text#gettextlayout) in a layout effect.
+
 | Type                                                 |
 | ---------------------------------------------------- |
 | ([`TextLayoutEvent`](text#textlayoutevent)) => mixed |
@@ -642,6 +664,8 @@ When the scroll view is disabled, this defines how far your touch may move off o
 A ref setter that will be assigned an [element node](element-nodes) when mounted.
 
 Note that `Text` components don't provide text nodes, the same way that paragraph elements (`<p>`) on Web are element nodes instead of text nodes. Text nodes can be found as their child nodes instead.
+
+A `Text` that is not nested in another `Text` also adds the [`getTextLayout()`](text#gettextlayout) method to this element node.
 
 ---
 
@@ -713,13 +737,52 @@ Set text break strategy on Android API Level 23+, possible values are `simple`, 
 
 ---
 
-### `lineBreakStrategyIOS` <div className="label ios">iOS</div>
+### `wordBreak` <div className="label android">Android</div>
 
-Set line break strategy on iOS 14+. Possible values are `none`, `standard`, `hangul-word` and `push-out`.
+Sets word-based line breaking. The `'auto-phrase'` value breaks Japanese text at phrase boundaries. It depends on the device locale and has no effect when that locale does not support phrase-based breaking. Available on Android 13 (API level 33) and later, ignored on earlier Android versions.
 
-| Type                                                        | Default  |
-| ----------------------------------------------------------- | -------- |
-| enum(`'none'`, `'standard'`, `'hangul-word'`, `'push-out'`) | `'none'` |
+| Type                              | Default    |
+| --------------------------------- | ---------- |
+| enum(`'normal'`, `'auto-phrase'`) | `'normal'` |
+
+## Methods
+
+### `getTextLayout()`
+
+```tsx
+getTextLayout(): {lines: TextLayout[]};
+```
+
+Returns the last layout of the text synchronously. The result has the same shape as the `nativeEvent` of [`onTextLayout`](text#ontextlayout): `lines` holds one [`TextLayout`](text#textlayout) for every rendered line.
+
+`onTextLayout` arrives after the text is drawn, so UI that depends on the lines can show the wrong layout for a few frames. Call `getTextLayout()` in a [`useLayoutEffect`](https://react.dev/reference/react/useLayoutEffect) to read the lines before the first frame is drawn.
+
+```tsx
+function Caption({text}) {
+  const textRef = useRef(null);
+  const [lineCount, setLineCount] = useState(0);
+
+  useLayoutEffect(() => {
+    const layout = textRef.current?.getTextLayout?.();
+    setLineCount(layout?.lines.length ?? 0);
+  }, [text]);
+
+  return (
+    <Text ref={textRef} onTextLayout={() => {}}>
+      {text}
+    </Text>
+  );
+}
+```
+
+:::note
+
+- The method is only available when you pass a `ref` to a `Text` that is not nested in another `Text`.
+- The text must have an [`onTextLayout`](text#ontextlayout) handler. Without one, `lines` is empty.
+- `lines` is also empty while new content has not been laid out yet, for example while the text is hidden.
+- The `text` of each line is platform-specific, like in `onTextLayout`. It can differ from the drawn text. For example, a truncated line does not end with an ellipsis on every platform.
+
+:::
 
 ## Type Definitions
 
@@ -736,6 +799,7 @@ Set line break strategy on iOS 14+. Possible values are `none`, `standard`, `han
     descender: 4,
     width: 28.224,
     height: 18.624,
+    text: 'Hello',
     xHeight: 6.048,
     x: 0,
     y: 0
@@ -744,16 +808,17 @@ Set line break strategy on iOS 14+. Possible values are `none`, `standard`, `han
 
 #### Properties
 
-| Name      | Type   | Optional | Description                                                         |
-| --------- | ------ | -------- | ------------------------------------------------------------------- |
-| ascender  | number | No       | The line ascender height after the text layout changes.             |
-| capHeight | number | No       | Height of capital letter above the baseline.                        |
-| descender | number | No       | The line descender height after the text layout changes.            |
-| height    | number | No       | Height of the line after the text layout changes.                   |
-| width     | number | No       | Width of the line after the text layout changes.                    |
-| x         | number | No       | Line X coordinate inside the Text component.                        |
-| xHeight   | number | No       | Distance between the baseline and median of the line (corpus size). |
-| y         | number | No       | Line Y coordinate inside the Text component.                        |
+| Name      | Type   | Optional | Description                                                          |
+| --------- | ------ | -------- | -------------------------------------------------------------------- |
+| ascender  | number | No       | The line ascender height after the text layout changes.              |
+| capHeight | number | No       | Height of capital letter above the baseline.                         |
+| descender | number | No       | The line descender height after the text layout changes.             |
+| height    | number | No       | Height of the line after the text layout changes.                    |
+| text      | string | No       | Text of the line. Platform-specific: can differ from the drawn text. |
+| width     | number | No       | Width of the line after the text layout changes.                     |
+| x         | number | No       | Line X coordinate inside the Text component.                         |
+| xHeight   | number | No       | Distance between the baseline and median of the line (corpus size).  |
+| y         | number | No       | Line Y coordinate inside the Text component.                         |
 
 ### TextLayoutEvent
 

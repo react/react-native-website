@@ -119,6 +119,13 @@ html.plugin-docs {
   }
 }
 
+@media (max-width: 480px) {
+  [class*="versionDropdown"] .dropdown__menu {
+    left: auto;
+    right: 0;
+  }
+}
+
 [data-theme="dark"] [class*="dropdown"] {
   .dropdown__menu {
     background-color: color-mix(in srgb, var(--light), black 40%);
@@ -128,7 +135,7 @@ html.plugin-docs {
 // Placed before the `[data-version-next]` block so the brand-blue "Next" state
 // still wins.
 [data-theme="dark"] [class*="versionDropdown"] .navbar__link {
-  background-color: color-mix(in srgb, var(--light), black 25%);
+  background-color: var(--deepdark);
   border-color: var(--ifm-hr-border-color);
 
   &:hover {

@@ -1,10 +1,10 @@
 ---
 id: touchablehighlight
-title: TouchableHighlight
+title: '🗑️ TouchableHighlight'
 ---
 
-:::tip
-If you're looking for a more extensive and future-proof way to handle touch-based input, check out the [Pressable](pressable.md) API.
+:::warning[Deprecated]
+`TouchableHighlight` is deprecated. Use [Pressable](pressable.md) instead.
 :::
 
 A wrapper for making views respond properly to touches. On press down, the opacity of the wrapped view is decreased, which allows the underlay color to show through, darkening or tinting the view.

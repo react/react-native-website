@@ -2,7 +2,7 @@
 title: Easier Upgrades Thanks to Git
 author: Nicolas Cuillery
 authorTitle: JavaScript consultant and trainer at Zenika
-authorURL: 'https://twitter.com/ncuillery'
+authorURL: 'https://github.com/ncuillery'
 authorImageURL: 'https://fr.gravatar.com/userimage/78328995/184460def705a160fd8edadc04f60eaf.jpg?size=128'
 authorTwitter: ncuillery
 tags: [announcement]
@@ -115,7 +115,7 @@ One more reason is the recent [Yeoman wipeout](https://twitter.com/martinkonicek
 
 ## Try it out and provide feedback
 
-As a conclusion, I would say, enjoy the feature and feel free [to suggest improvements, report issues](https://github.com/facebook/react-native/issues) and especially [send pull requests](https://github.com/facebook/react-native/pulls). Each environment is a bit different and each React Native project is different, and we need your feedback to make this work well for everyone.
+As a conclusion, I would say, enjoy the feature and feel free [to suggest improvements, report issues](https://github.com/react/react-native/issues) and especially [send pull requests](https://github.com/react/react-native/pulls). Each environment is a bit different and each React Native project is different, and we need your feedback to make this work well for everyone.
 
 ### Thank you!
 

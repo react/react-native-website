@@ -1,10 +1,10 @@
 ---
 id: touchablenativefeedback
-title: TouchableNativeFeedback
+title: '🗑️ TouchableNativeFeedback'
 ---
 
-:::tip
-If you're looking for a more extensive and future-proof way to handle touch-based input, check out the [Pressable](pressable.md) API.
+:::warning[Deprecated]
+`TouchableNativeFeedback` is deprecated. Use [Pressable](pressable.md) instead.
 :::
 
 A wrapper for making views respond properly to touches (Android only). On Android this component uses native state drawable to display touch feedback.

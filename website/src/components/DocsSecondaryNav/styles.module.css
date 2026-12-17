@@ -186,7 +186,7 @@ button.copyPageButton {
   .dropdownToggle,
   .backLink,
   button.copyPageButton {
-    background-color: color-mix(in srgb, var(--light), black 25%) !important;
+    background-color: var(--deepdark) !important;
     border-color: var(--ifm-hr-border-color) !important;
   }
 
@@ -198,7 +198,6 @@ button.copyPageButton {
   }
 
   .copyPageDropdown {
-    background-color: var(--ifm-navbar-background-color);
     background-color: color-mix(in srgb, var(--light), black 40%) !important;
 
     button[class^="dropdownItem"]:hover {
