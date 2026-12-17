@@ -215,9 +215,15 @@ The `presentationStyle` prop controls how the modal appears (generally on larger
 Possible values:
 
 - `fullScreen` covers the screen completely
-- `pageSheet` covers portrait-width view centered (only on larger devices)
-- `formSheet` covers narrow-width view centered (only on larger devices)
-- `overFullScreen` covers the screen completely, but allows transparency
+- `pageSheet` covers portrait-width view centered (only on larger devices). On iPhone, it is shown as a sheet that leaves a strip of the dimmed screen below visible at the top.
+- `formSheet` covers narrow-width view centered (only on larger devices). On iPhone, it looks the same as `pageSheet`.
+- `overFullScreen` covers the screen completely, but allows transparency. The screen below stays visible wherever the modal content is transparent.
+
+The screenshots below were taken on an iPhone. Sheets are presented differently on iPad.
+
+|                                                    `fullScreen`                                                     |                                                      `pageSheet`                                                       |                                                      `formSheet`                                                       |                                                                              `overFullScreen`                                                                               |
+| :-----------------------------------------------------------------------------------------------------------------: | :--------------------------------------------------------------------------------------------------------------------: | :--------------------------------------------------------------------------------------------------------------------: | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------: |
+| <img src="/docs/assets/Modal/presentation-style-fullscreen.webp" width="160" alt="A modal presented full screen" /> | <img src="/docs/assets/Modal/presentation-style-pagesheet.webp" width="160" alt="A modal presented as a page sheet" /> | <img src="/docs/assets/Modal/presentation-style-formsheet.webp" width="160" alt="A modal presented as a form sheet" /> | <img src="/docs/assets/Modal/presentation-style-overfullscreen.webp" width="160" alt="A transparent modal presented over the full screen, with the screen below visible" /> |
 
 | Type                                                                   | Default                                                                             |
 | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
