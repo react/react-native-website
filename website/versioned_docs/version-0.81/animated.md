@@ -538,3 +538,21 @@ Make any React component Animatable. Used to create `Animated.View`, etc.
 ### `attachNativeEvent`
 
 Imperative API to attach an animated value to an event on a view. Prefer using `Animated.event` with `useNativeDriver: true` if possible.
+
+---
+
+## Hooks
+
+This hook creates an animated value once and returns the same instance on every render, so you don't need `useRef` or `useMemo`.
+
+### `useAnimatedValue()`
+
+```tsx
+useAnimatedValue(initialValue: number, config?: AnimatedConfig): Animated.Value;
+```
+
+Returns an [`Animated.Value`](animatedvalue) initialized with `initialValue`.
+
+```tsx
+const opacity = useAnimatedValue(0);
+```

@@ -538,3 +538,119 @@ Make any React component Animatable. Used to create `Animated.View`, etc.
 ### `attachNativeEvent`
 
 Imperative API to attach an animated value to an event on a view. Prefer using `Animated.event` with `useNativeDriver: true` if possible.
+
+---
+
+## Hooks
+
+These hooks create an animated value once and return the same instance on every render, so you don't need `useRef` or `useMemo`.
+
+### `useAnimatedColor()`
+
+```tsx
+useAnimatedColor(
+  initialValue?: ColorValue | RgbaAnimatedValue | RgbaValue | null,
+  config?: {useNativeDriver: boolean},
+): Animated.Color;
+```
+
+Returns an `Animated.Color`, a value that can be animated to another `Animated.Color` with [`timing()`](animated#timing) or [`spring()`](animated#spring) and used in color style props. `initialValue` is an [`InputValue`](#inputvalue): a color (such as `'#ff0000'` or `'rgba(0, 0, 0, 0.5)'`) or an object of `r`, `g`, `b` and `a` values.
+
+```tsx
+const backgroundColor = useAnimatedColor('#ffffff');
+
+Animated.timing(backgroundColor, {
+  toValue: new Animated.Color('#000000'),
+  duration: 300,
+  useNativeDriver: false,
+}).start();
+```
+
+---
+
+### `useAnimatedValue()`
+
+```tsx
+useAnimatedValue(initialValue: number, config?: AnimatedConfig): Animated.Value;
+```
+
+Returns an [`Animated.Value`](animatedvalue) initialized with `initialValue`.
+
+```tsx
+const opacity = useAnimatedValue(0);
+```
+
+---
+
+### `useAnimatedValueXY()`
+
+```tsx
+useAnimatedValueXY(
+  initialValue: {x: number, y: number},
+  config?: AnimatedConfig,
+): Animated.ValueXY;
+```
+
+Returns an [`Animated.ValueXY`](animatedvaluexy) initialized with `initialValue`.
+
+```tsx
+const position = useAnimatedValueXY({x: 0, y: 0});
+```
+
+---
+
+## Type Definitions
+
+### InputValue
+
+The type of the `initialValue` taken by [`useAnimatedColor()`](#useanimatedcolor) and the `Animated.Color` constructor. It is one of a [color](colors), an object of `r`, `g`, `b` and `a` numbers, an object of animated `r`, `g`, `b` and `a` values, or `null`/`undefined`.
+
+**Example:**
+
+```tsx
+// A color
+useAnimatedColor('rgba(255, 0, 0, 0.5)');
+
+// An RgbaValue
+useAnimatedColor({r: 255, g: 0, b: 0, a: 1});
+
+// An RgbaAnimatedValue
+useAnimatedColor({
+  r: new Animated.Value(255),
+  g: new Animated.Value(0),
+  b: new Animated.Value(0),
+  a: new Animated.Value(1),
+});
+```
+
+**Values:**
+
+#### `ColorValue`
+
+Any [color](colors) reference, such as a color string (`'#ff0000'`, `'rgba(0, 0, 0, 0.5)'`), a [`PlatformColor`](platformcolor) or a [`DynamicColorIOS`](dynamiccolorios) value.
+
+#### `RgbaValue`
+
+An object with the red, green, blue and alpha channels of a color. All keys are required.
+
+| Key | Type   | Optional |
+| --- | ------ | -------- |
+| `r` | number | No       |
+| `g` | number | No       |
+| `b` | number | No       |
+| `a` | number | No       |
+
+#### `RgbaAnimatedValue`
+
+An object with the red, green, blue and alpha channels of a color, each one an [`Animated.Value`](animatedvalue). All keys are required.
+
+| Key | Type                            | Optional |
+| --- | ------------------------------- | -------- |
+| `r` | [Animated.Value](animatedvalue) | No       |
+| `g` | [Animated.Value](animatedvalue) | No       |
+| `b` | [Animated.Value](animatedvalue) | No       |
+| `a` | [Animated.Value](animatedvalue) | No       |
+
+#### `null` and `undefined`
+
+When no value is given, the color defaults to opaque black (`{r: 0, g: 0, b: 0, a: 1}`).
