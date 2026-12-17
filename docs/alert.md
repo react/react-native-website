@@ -61,6 +61,24 @@ const styles = StyleSheet.create({
 export default App;
 ```
 
+### Button styles
+
+The same alert on each platform, with a `cancel` and a `destructive` button:
+
+```tsx
+Alert.alert('Alert Title', 'My Alert Msg', [
+  {text: 'Ask me later'},
+  {text: 'Cancel', style: 'cancel'},
+  {text: 'Delete', style: 'destructive'},
+]);
+```
+
+| iOS                                                                                                                                                  | Android                                                                                                                                                     |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| <img src="/docs/assets/Alert/buttons-ios.webp" alt="An iOS alert with three stacked buttons: Ask me later, Delete in red, and Cancel" width="300" /> | <img src="/docs/assets/Alert/buttons-android.webp" alt="An Android alert with three text buttons in a row: Ask me later, Cancel, and Delete" width="300" /> |
+
+In this example, iOS shows the `destructive` button in red and moves the `cancel` button to the bottom. Android shows the buttons in the order they were passed in and ignores `style`.
+
 ## iOS
 
 On iOS you can specify any number of buttons. Each button can optionally specify a style or be emphasized, available options are represented by the [AlertButtonStyle](#alertbuttonstyle-ios) enum and the `isPreferred` field on [AlertButton](alert#alertbutton).
@@ -164,6 +182,14 @@ static prompt: (
 ```
 
 Create and display a prompt to enter some text in form of Alert.
+
+The [`type`](alert#alerttype-ios) argument configures the text input:
+
+| `'plain-text'`                                                                                                                          | `'secure-text'`                                                                                                                                           |
+| --------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| <img src="/docs/assets/Alert/prompt-plain-text-ios.webp" alt="An iOS prompt with one empty text field" width="300" />                   | <img src="/docs/assets/Alert/prompt-secure-text-ios.webp" alt="An iOS prompt with one password field" width="300" />                                      |
+| **`'login-password'`**                                                                                                                  | **`'plain-text'`** with `defaultValue`                                                                                                                    |
+| <img src="/docs/assets/Alert/prompt-login-password-ios.webp" alt="An iOS prompt with a login field and a password field" width="300" /> | <img src="/docs/assets/Alert/prompt-default-value-ios.webp" alt="An iOS prompt with a text field that contains the default value Untitled" width="300" /> |
 
 **Parameters:**
 
