@@ -273,6 +273,7 @@
           "global-Response",
           "global-setInterval",
           "global-setTimeout",
+          "global-TextEncoder",
           "global-URL",
           "global-URLSearchParams",
           "global-WebSocket",
