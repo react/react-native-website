@@ -378,6 +378,16 @@ Determines how to resize the image when the frame doesn't match the raw image di
 | ----------------------------------------------------------------- | --------- |
 | enum(`'cover'`, `'contain'`, `'stretch'`, `'repeat'`, `'center'`) | `'cover'` |
 
+The screenshots below show each mode for a 160x100 point image (a gradient with a grid, an `RN` label, and a red marker in the top-left corner) displayed in a 300x240 point box. `center` and `repeat` draw the image at its own size, so on Android its size depends on the density-specific asset that gets picked: here, the emulator's 1.75x display used the 2x asset, which makes the image about 183 points wide instead of 160.
+
+| Value     | iOS                                                                                                               | Android                                                                                                                   |
+| --------- | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `cover`   | <img src="/docs/assets/Image/resizeMode-cover-ios.webp" width="225" alt="iOS: Image with resizeMode cover" />     | <img src="/docs/assets/Image/resizeMode-cover-android.webp" width="225" alt="Android: Image with resizeMode cover" />     |
+| `contain` | <img src="/docs/assets/Image/resizeMode-contain-ios.webp" width="225" alt="iOS: Image with resizeMode contain" /> | <img src="/docs/assets/Image/resizeMode-contain-android.webp" width="225" alt="Android: Image with resizeMode contain" /> |
+| `stretch` | <img src="/docs/assets/Image/resizeMode-stretch-ios.webp" width="225" alt="iOS: Image with resizeMode stretch" /> | <img src="/docs/assets/Image/resizeMode-stretch-android.webp" width="225" alt="Android: Image with resizeMode stretch" /> |
+| `repeat`  | <img src="/docs/assets/Image/resizeMode-repeat-ios.webp" width="225" alt="iOS: Image with resizeMode repeat" />   | <img src="/docs/assets/Image/resizeMode-repeat-android.webp" width="225" alt="Android: Image with resizeMode repeat" />   |
+| `center`  | <img src="/docs/assets/Image/resizeMode-center-ios.webp" width="225" alt="iOS: Image with resizeMode center" />   | <img src="/docs/assets/Image/resizeMode-center-android.webp" width="225" alt="Android: Image with resizeMode center" />   |
+
 ---
 
 ### `resizeMultiplier` <div className="label android">Android</div>
