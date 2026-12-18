@@ -56,6 +56,7 @@ We don’t consider those changes to be breaking:
   - Similarly, If you access internal property names like `__SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED` or `__reactInternalInstance$uk43rzhitjg`, there are no guarantees. You are on your own.
   - Classes annotated with `@FrameworkAPI` are also considered internal
 - Changes to tooling/development APIs: Some public APIs of React Native are reserved for integration with frameworks and other tools. For example, some of the Metro APIs or React Native DevTools APIs are supposed to be used only by other frameworks or tools. Changes to those APIs are discussed directly with the affected tools and are not considered breaking changes (we won’t be communicating them broadly in the release blogposts).
+- Changes to Legacy Architecture APIs: The Legacy Architecture (also known as the Old Architecture) can't be enabled anymore starting from [React Native 0.82](/blog/2025/10/08/react-native-0.82#new-architecture-only). Apps and libraries shouldn't rely on Legacy Architecture APIs anymore, so we may change or remove them without considering it a breaking change.
 - Development warnings: Since warnings don’t affect runtime behavior, we may add new warnings or modify existing warnings in between any versions.
 
 If we expect a change to cause broad problems in the community, we will still do our best to provide a gradual migration path for the ecosystem.

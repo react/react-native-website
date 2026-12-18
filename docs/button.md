@@ -151,7 +151,7 @@ Text to display for blindness accessibility features.
 
 ### `accessibilityLanguage` <div className="label ios">iOS</div>
 
-A value indicating which language should be used by the screen reader when the user interacts with the element. It should follow the [BCP 47 specification](https://www.rfc-editor.org/info/bcp47).
+A value indicating which language should be used by the screen reader when the user interacts with the element. It should follow the [BCP 47 specification](https://www.rfc-editor.org/info/bcp47/).
 
 See the [iOS `accessibilityLanguage` doc](https://developer.apple.com/documentation/objectivec/nsobject/1615192-accessibilitylanguage) for more information.
 
@@ -175,7 +175,7 @@ See the [Accessibility guide](accessibility.md#accessibility-actions) for more i
 
 ### `onAccessibilityAction`
 
-Invoked when the user performs the accessibility actions. The only argument to this function is an event containing the name of the action to perform.
+Invoked when the user performs an accessibility action. The event includes the action name. For the Android `setProgress` action, it may also include the requested numeric value.
 
 See the [Accessibility guide](accessibility.md#accessibility-actions) for more information.
 
@@ -212,16 +212,6 @@ export function ColorDefaults() {
 ### `disabled`
 
 If `true`, disable all interactions for this component.
-
-| Type | Default |
-| ---- | ------- |
-| bool | `false` |
-
----
-
-### `hasTVPreferredFocus` <div className="label tv">TV</div>
-
-TV preferred focus.
 
 | Type | Default |
 | ---- | ------- |

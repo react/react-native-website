@@ -5,7 +5,7 @@ title: React Native DevTools
 
 import Tabs from '@theme/Tabs'; import TabItem from '@theme/TabItem'; import constants from '@site/core/TabsConstants';
 
-React Native DevTools is our modern debugging experience for React Native. Purpose-built from the ground up, it aims to be fundamentally more integrated, correct, and reliable than previous debugging methods.
+React Native DevTools is our modern debugging experience for React Native, allowing you to inspect JavaScript execution, Performance, React features, and more.
 
 ![React Native DevTools opened to the "Welcome" pane](/docs/assets/debugging-rndt-welcome-083.jpg)
 
@@ -57,7 +57,7 @@ Breakpoints are a fundamental tool in your debugging toolkit!
 - Use a `debugger;` statement to quickly set a breakpoint from your text editor. This will reach the device immediately via Fast Refresh.
 - There are multiple kinds of breakpoints! For example, [Conditional Breakpoints and Logpoints](https://developer.chrome.com/docs/devtools/javascript/breakpoints#overview).
 
-### Network <div className="label primary">Since 0.83</div>
+### Network
 
 ![A network request in the React Native DevTools Network panel](/docs/assets/debugging-rndt-network.jpg)
 
@@ -66,36 +66,28 @@ The Network panel allows you to view and inspect the network requests made by yo
 Network requests are recorded automatically when DevTools is open. We support most features from Chrome, with some exceptions. See more below.
 
 <details>
-<summary><strong>💡 Network event coverage, Expo support</strong></summary>
+<summary><strong>💡 Network event coverage, limitations</strong></summary>
 
 **Which network events are captured?**
 
-Today, we record all network calls through `fetch()`, `XMLHttpRequest`, and `<Image>` — with support for custom networking libraries, such as Expo Fetch, coming later.
+React Native records all network calls through `fetch()`, `XMLHttpRequest`, `WebSocket`, and `<Image>`.
 
-**Expo Network differences**
+WebSocket connections show their handshake headers, plus each message sent and received. Unlike HTTP requests, WebSocket events are not shown in the Performance panel.
 
-Because of this, apps using Expo will continue to see the "Expo Network" panel — a separate implementation by the Expo framework which will log these additional request sources but has slightly reduced features.
+**Expo support**
 
-- Coverage for Expo-specific network events.
-- No request initiator support.
-- No Performance panel integration.
-
-We're working with Expo to integrate Expo Fetch and third party networking libraries with our new Network inspection pipeline in future releases.
+From Expo SDK 59, apps using Expo use the full Network panel. Requests made through `expo/fetch`, `expo-image`, and `expo-asset` are additionally recorded alongside the sources above.
 
 **Unimplemented features**
 
-At launch, these are the features we don't yet support in React Native:
+These are the features we don't yet support in React Native:
 
-- WebSocket events
 - Network response mocking
 - Simulated network throttling
 
-</details>
+**Response previews buffer size**
 
-<details>
-<summary><strong>💡 Response previews buffer size</strong></summary>
-
-If you are inspecting a large volume of response data, please note that response previews are cached in an on-device buffer with a maximum size of 100MB. This means we may evict response previews (but not metadata) if the cache becomes too large, oldest request first.
+If you are inspecting a large volume of response data, please note that response previews are cached in an on-device buffer with a maximum size of 100MB. This means response previews (but not metadata) may be evicted if the cache becomes too large, oldest request first.
 
 </details>
 
@@ -104,9 +96,9 @@ If you are inspecting a large volume of response data, please note that response
 - Use the Initiator tab to see the call stack of where a network request was initiated in your app.
 - Network events will also be shown in the Network track in the Performance panel.
 
-### Performance <div className="label primary">Since 0.83</div>
+### Performance
 
-![A performance trace in the React Native DevTools Performance panel](/docs/assets/debugging-rndt-performance.jpg)
+![A performance trace with screenshots in the React Native DevTools Performance panel](/docs/assets/debugging-rndt-performance-filmstrip.jpg)
 
 Performance tracing allows you to record a performance session within your app to understand how your JavaScript code is running and what operations took the most time. In React Native, we show JavaScript execution, React Performance tracks, Network events, and custom [User Timings](https://developer.mozilla.org/en-US/docs/Web/API/Performance_API/User_timing), rendered in a single performance timeline.
 
@@ -136,7 +128,7 @@ The Memory panel allows you to take a heap snapshot and view the memory usage of
 
 ## React DevTools features
 
-In the integrated Components and Profiler panels, you'll find all the features of the [React DevTools](https://react.dev/learn/react-developer-tools) browser extension. These work seamlessly in React Native DevTools.
+In the integrated Components, Profiler, and Suspense panels, you'll find all the features of the [React DevTools](https://react.dev/learn/react-developer-tools) browser extension. These work seamlessly in React Native DevTools.
 
 ### React Components
 
@@ -171,6 +163,15 @@ Re-renders can be a significant contributor to performance issues in React apps.
 The React Profiler panel allows you to record performance profiles to understand the timing of component renders and React commits.
 
 For more info, see the [original 2018 guide](https://legacy.reactjs.org/blog/2018/09/10/introducing-the-react-profiler.html#reading-performance-data) (note that parts of this may be outdated).
+
+### React Suspense <div className="label primary">Since 0.90</div>
+
+![Selecting a Suspense boundary in the React Suspense panel, alongside a device](/docs/assets/debugging-rndt-react-suspense.jpg)
+
+The React Suspense panel allows you to inspect the [`<Suspense>`](https://react.dev/reference/react/Suspense) boundaries in your app, and see what caused each one to suspend.
+
+- The boundary map lays out each boundary as it appears on screen, and the timeline below it steps through the order in which they revealed their content.
+- Select a boundary to see what it was suspended by, such as a `React.lazy()` component or a promise read with `use()`.
 
 ## Reconnecting DevTools
 

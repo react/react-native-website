@@ -16,6 +16,11 @@ Pressable is a Core Component wrapper that can detect various stages of press in
 On an element wrapped by `Pressable`:
 
 - [`onPressIn`](#onpressin) is called when a press is activated.
+
+  :::note
+  A `Pressable` inside a `ScrollView` waits 130 milliseconds before calling `onPressIn`. This gives the scroll view time to take over the touch before press feedback appears. The delay does not apply outside a `ScrollView`.
+  :::
+
 - [`onPressOut`](#onpressout) is called when the press gesture is deactivated.
 
 After pressing [`onPressIn`](#onpressin), one of two things will happen:
@@ -110,6 +115,63 @@ const styles = StyleSheet.create({
 export default App;
 ```
 
+## Replacing Touchable components
+
+Use `Pressable` to replace the deprecated Touchable components. These examples show common equivalents, adjust the styles and interaction feedback to match your app.
+
+### `TouchableOpacity`
+
+Set the opacity based on the `pressed` state:
+
+```tsx
+<Pressable
+  onPress={onPress}
+  style={({pressed}) => [
+    styles.button,
+    {backgroundColor: '#61DAFB', opacity: pressed ? 0.2 : 1},
+  ]}>
+  <Text>Press me</Text>
+</Pressable>
+```
+
+### `TouchableHighlight`
+
+Change the background color while pressed to create an underlay effect:
+
+```tsx
+<Pressable
+  onPress={onPress}
+  style={({pressed}) => [
+    styles.button,
+    {backgroundColor: pressed ? '#087EA4' : '#61DAFB'},
+  ]}>
+  <Text>Press me</Text>
+</Pressable>
+```
+
+### `TouchableNativeFeedback`
+
+Use `android_ripple` to show a ripple effect on Android:
+
+```tsx
+<Pressable
+  onPress={onPress}
+  android_ripple={{color: '#61DAFB'}}
+  style={styles.button}>
+  <Text>Press me</Text>
+</Pressable>
+```
+
+### `TouchableWithoutFeedback`
+
+Use `Pressable` without a pressed style when you do not want visual feedback:
+
+```tsx
+<Pressable onPress={onPress}>
+  <Text>Press me</Text>
+</Pressable>
+```
+
 ## Props
 
 ### `android_disableSound` <div className="label android">Android</div>
@@ -135,14 +197,6 @@ Either children or a function that receives a boolean reflecting whether the com
 | Type                     |
 | ------------------------ |
 | [React Node](react-node) |
-
-### `unstable_pressDelay`
-
-Duration (in milliseconds) to wait after press down before calling `onPressIn`.
-
-| Type   |
-| ------ |
-| number |
 
 ### `delayLongPress`
 
@@ -247,6 +301,14 @@ Used only for documentation or testing (e.g. snapshot testing).
 | Type    | Default |
 | ------- | ------- |
 | boolean | `false` |
+
+### `unstable_pressDelay`
+
+Duration (in milliseconds) to wait after press down before calling `onPressIn`. This prop overrides the default 130-millisecond delay for a `Pressable` inside a `ScrollView` when the scroll view press delay is enabled, set it to `0` to restore previous default bechaviour.
+
+| Type   |
+| ------ |
+| number |
 
 ## Type Definitions
 

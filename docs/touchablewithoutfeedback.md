@@ -1,10 +1,10 @@
 ---
 id: touchablewithoutfeedback
-title: TouchableWithoutFeedback
+title: '🗑️ TouchableWithoutFeedback'
 ---
 
-:::tip
-If you're looking for a more extensive and future-proof way to handle touch-based input, check out the [Pressable](pressable.md) API.
+:::warning[Deprecated]
+`TouchableWithoutFeedback` is deprecated. Use [Pressable](pressable.md) instead.
 :::
 
 Do not use unless you have a very good reason. All elements that respond to press should have a visual feedback when touched.
@@ -120,7 +120,7 @@ Overrides the text that's read by the screen reader when the user interacts with
 
 ### `accessibilityLanguage` <div className="label ios">iOS</div>
 
-A value indicating which language should be used by the screen reader when the user interacts with the element. It should follow the [BCP 47 specification](https://www.rfc-editor.org/info/bcp47).
+A value indicating which language should be used by the screen reader when the user interacts with the element. It should follow the [BCP 47 specification](https://www.rfc-editor.org/info/bcp47/).
 
 See the [iOS `accessibilityLanguage` doc](https://developer.apple.com/documentation/objectivec/nsobject/1615192-accessibilitylanguage) for more information.
 
@@ -300,7 +300,7 @@ Indicates whether a selectable element is currently selected or not.
 
 ### `onAccessibilityAction`
 
-Invoked when the user performs the accessibility actions. The only argument to this function is an event containing the name of the action to perform.
+Invoked when the user performs an accessibility action. The event includes the action name. For the Android `setProgress` action, it may also include the requested numeric value.
 
 See the [Accessibility guide](accessibility.md#accessibility-actions) for more information.
 

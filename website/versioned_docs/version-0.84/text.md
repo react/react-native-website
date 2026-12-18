@@ -368,6 +368,18 @@ Indicates whether an expandable element is currently expanded or collapsed.
 
 ---
 
+### `aria-hidden`
+
+Indicates whether the element is hidden from assistive technologies.
+
+For example, in a window that contains sibling views `A` and `B`, setting `aria-hidden` to `true` on view `B` causes VoiceOver to ignore the `B` element and its children.
+
+| Type    | Default |
+| ------- | ------- |
+| boolean | false   |
+
+---
+
 ### `aria-label`
 
 Defines a string value that labels an interactive element.
@@ -600,6 +612,16 @@ The responder has been taken from the `View`. Might be taken by other views afte
 ### `onResponderTerminationRequest`
 
 Some other `View` wants to become a responder and is asking this `View` to release its responder. Returning `true` allows its release.
+
+| Type                                                      |
+| --------------------------------------------------------- |
+| `md ({nativeEvent: [PressEvent](pressevent)}) => boolean` |
+
+---
+
+### `onStartShouldSetResponder`
+
+Returns `true` if the `Text` element wants to become the responder on the start of a touch.
 
 | Type                                                      |
 | --------------------------------------------------------- |

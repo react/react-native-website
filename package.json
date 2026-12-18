@@ -42,16 +42,16 @@
     "eslint-plugin-mdx": "^3.8.1",
     "eslint-plugin-prettier": "^5.5.7",
     "eslint-plugin-yml": "^3.9.0",
-    "globals": "^17.13.0",
+    "globals": "^17.14.0",
     "husky": "^9.1.7",
-    "prettier": "^3.9.10",
+    "prettier": "^3.10.1",
     "pretty-quick": "^4.2.2",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.71.2"
   },
   "resolutions": {
     "image-size": "^2",
-    "qs": "^6.16.0",
+    "qs": "^6.17.0",
     "serialize-javascript": "^7.0.5",
     "serve-handler/minimatch": "3.1.4",
     "uuid": "^11.1.1"

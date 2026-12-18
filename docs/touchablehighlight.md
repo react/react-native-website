@@ -1,10 +1,10 @@
 ---
 id: touchablehighlight
-title: TouchableHighlight
+title: '🗑️ TouchableHighlight'
 ---
 
-:::tip
-If you're looking for a more extensive and future-proof way to handle touch-based input, check out the [Pressable](pressable.md) API.
+:::warning[Deprecated]
+`TouchableHighlight` is deprecated. Use [Pressable](pressable.md) instead.
 :::
 
 A wrapper for making views respond properly to touches. On press down, the opacity of the wrapped view is decreased, which allows the underlay color to show through, darkening or tinting the view.
@@ -143,16 +143,6 @@ The color of the underlay that will show through when the touch is active.
 | Type               |
 | ------------------ |
 | [color](colors.md) |
-
----
-
-### `hasTVPreferredFocus` <div className="label ios">iOS</div>
-
-_(Apple TV only)_ TV preferred focus (see documentation for the View component).
-
-| Type |
-| ---- |
-| bool |
 
 ---
 

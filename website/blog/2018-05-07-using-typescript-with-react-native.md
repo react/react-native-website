@@ -97,7 +97,7 @@ At this point, you should be able to run the React Native app.
 
 ## Adding TypeScript Testing Infrastructure
 
-React Native ships with [Jest](https://github.com/facebook/jest), so for testing a React Native app with TypeScript, we'll want to add [ts-jest](https://www.npmjs.com/package/ts-jest) to our `devDependencies`.
+React Native ships with [Jest](https://github.com/jestjs/jest), so for testing a React Native app with TypeScript, we'll want to add [ts-jest](https://www.npmjs.com/package/ts-jest) to our `devDependencies`.
 
 ```sh
 yarn add --dev ts-jest
@@ -298,7 +298,7 @@ it('renders correctly with defaults', () => {
 });
 ```
 
-The first time the test is run, it will create a snapshot of the rendered component and store it in the `components/__tests__/__snapshots__/Hello.tsx.snap` file. When you modify your component, you'll need to update the snapshots and review the update for inadvertent changes. You can read more about testing React Native components [here](https://facebook.github.io/jest/docs/en/tutorial-react-native.html).
+The first time the test is run, it will create a snapshot of the rendered component and store it in the `components/__tests__/__snapshots__/Hello.tsx.snap` file. When you modify your component, you'll need to update the snapshots and review the update for inadvertent changes. You can read more about testing React Native components [here](https://jestjs.io/docs/tutorial-react-native).
 
 ## Next Steps
 

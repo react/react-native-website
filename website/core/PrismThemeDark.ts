@@ -9,20 +9,20 @@ import type {ThemeConfig} from '@docusaurus/preset-classic';
 
 const theme: ThemeConfig['prism']['theme'] = {
   plain: {
-    color: '#ffffff',
-    backgroundColor: '#282c34',
+    color: 'var(--rn-prism-color)',
+    backgroundColor: 'var(--rn-prism-background-color)',
   },
   styles: [
     {
       types: ['comment', 'prolog', 'doctype', 'cdata'],
       style: {
-        color: '#757575',
+        color: 'var(--rn-prism-comment-color)',
       },
     },
     {
       types: ['punctuation'],
       style: {
-        color: '#ffffff',
+        color: 'var(--rn-prism-punctuation-color)',
       },
     },
     {
@@ -34,49 +34,49 @@ const theme: ThemeConfig['prism']['theme'] = {
     {
       types: ['keyword', 'attr-name'],
       style: {
-        color: '#77b7d7',
+        color: 'var(--rn-prism-keyword-color)',
       },
     },
     {
       types: ['tag', 'operator'],
       style: {
-        color: '#dfab5c',
+        color: 'var(--rn-prism-tag-color)',
       },
     },
     {
       types: ['function', 'class-name'],
       style: {
-        color: '#86d9ca',
+        color: 'var(--rn-prism-function-color)',
       },
     },
     {
       types: ['property', 'selector', 'char', 'builtin', 'url', 'entity'],
       style: {
-        color: '#77b7d7',
+        color: 'var(--rn-prism-property-color)',
       },
     },
     {
       types: ['number', 'constant', 'symbol', 'boolean'],
       style: {
-        color: '#c64640',
+        color: 'var(--rn-prism-number-color)',
       },
     },
     {
       types: ['string', 'regex', 'attr-value'],
       style: {
-        color: '#977cdc',
+        color: 'var(--rn-prism-string-color)',
       },
     },
     {
       types: ['atrule', 'inserted'],
       style: {
-        color: '#86d9ca',
+        color: 'var(--rn-prism-atrule-color)',
       },
     },
     {
       types: ['important', 'variable', 'deleted'],
       style: {
-        color: '#c64640',
+        color: 'var(--rn-prism-important-color)',
       },
     },
     {

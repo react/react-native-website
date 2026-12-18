@@ -189,7 +189,14 @@ The following values work on iOS only:
 
 The following values work on Android only:
 
+- `2fa-app-otp`
+- `email-otp`
+- `flight-confirmation-code`
+- `flight-number`
+- `gift-card-number`
+- `gift-card-pin`
 - `gender`
+- `loyalty-account-number`
 - `name-family`
 - `name-given`
 - `name-middle`
@@ -200,19 +207,24 @@ The following values work on Android only:
 - `password-new`
 - `postal-address`
 - `postal-address-country`
+- `postal-address-dependent-locality`
 - `postal-address-extended`
 - `postal-address-extended-postal-code`
 - `postal-address-locality`
 - `postal-address-region`
+- `postal-address-unit`
+- `promo-code`
 - `sms-otp`
 - `tel-country-code`
 - `tel-device`
 - `tel-national`
+- `upi-vpa`
 - `username-new`
+- `wifi-password`
 
-| Type                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| enum('additional-name', 'address-line1', 'address-line2', 'birthdate-day', 'birthdate-full', 'birthdate-month', 'birthdate-year', 'cc-csc', 'cc-exp', 'cc-exp-day', 'cc-exp-month', 'cc-exp-year', 'cc-number', 'country', 'current-password', 'email', 'family-name', 'given-name', 'honorific-prefix', 'honorific-suffix', 'name', 'new-password', 'off', 'one-time-code', 'postal-code', 'street-address', 'tel', 'username', 'cc-family-name', 'cc-given-name', 'cc-middle-name', 'cc-name', 'cc-type', 'nickname', 'organization', 'organization-title', 'url', 'gender', 'name-family', 'name-given', 'name-middle', 'name-middle-initial', 'name-prefix', 'name-suffix', 'password', 'password-new', 'postal-address', 'postal-address-country', 'postal-address-extended', 'postal-address-extended-postal-code', 'postal-address-locality', 'postal-address-region', 'sms-otp', 'tel-country-code', 'tel-device', 'tel-national', 'username-new') |
+| Type                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| enum('additional-name', 'address-line1', 'address-line2', 'birthdate-day', 'birthdate-full', 'birthdate-month', 'birthdate-year', 'cc-csc', 'cc-exp', 'cc-exp-day', 'cc-exp-month', 'cc-exp-year', 'cc-number', 'country', 'current-password', 'email', 'family-name', 'given-name', 'honorific-prefix', 'honorific-suffix', 'name', 'new-password', 'off', 'one-time-code', 'postal-code', 'street-address', 'tel', 'username', 'cc-family-name', 'cc-given-name', 'cc-middle-name', 'cc-name', 'cc-type', 'nickname', 'organization', 'organization-title', 'url', 'gender', 'name-family', 'name-given', 'name-middle', 'name-middle-initial', 'name-prefix', 'name-suffix', 'password', 'password-new', 'postal-address', 'postal-address-country', 'postal-address-extended', 'postal-address-extended-postal-code', 'postal-address-locality', 'postal-address-region', 'sms-otp', 'tel-country-code', 'tel-device', 'tel-national', 'username-new', '2fa-app-otp', 'email-otp', 'flight-confirmation-code', 'flight-number', 'gift-card-number', 'gift-card-pin', 'loyalty-account-number', 'postal-address-dependent-locality', 'postal-address-unit', 'promo-code', 'upi-vpa', 'wifi-password') |
 
 ---
 
@@ -229,20 +241,6 @@ If `false`, disables auto-correct. The default value is `true`.
 ### `autoFocus`
 
 If `true`, focuses the input. The default value is `false`.
-
-| Type |
-| ---- |
-| bool |
-
----
-
-### 🗑️ `blurOnSubmit`
-
-:::warning[Deprecated]
-Note that `submitBehavior` now takes the place of `blurOnSubmit` and will override any behavior defined by `blurOnSubmit`. See [submitBehavior](textinput#submitbehavior).
-:::
-
-If `true`, the text field will blur when submitted. The default value is true for single-line fields and false for multiline fields. Note that for multiline fields, setting `blurOnSubmit` to `true` means that pressing return will blur the field and trigger the `onSubmitEditing` event instead of inserting a newline into the field.
 
 | Type |
 | ---- |
@@ -290,6 +288,88 @@ If `true`, context menu is hidden. The default value is `false`.
 
 ---
 
+### `conversationContext` <div className="label ios">iOS</div>
+
+Describes the message or email thread that the user is replying to. The iOS keyboard uses it to suggest Smart Replies with Apple Intelligence. Requires iOS 18.4 or later. On earlier versions, this prop has no effect.
+
+Set it before the keyboard appears. When the app sends or receives a message, pass a new object. Pass `null` to clear it.
+
+The `kind` field selects the type of conversation:
+
+- `'message'`: a chat thread. When the user taps a Smart Reply, the keyboard types it into the input, and `onChange` and `onChangeText` are called as usual.
+- `'mail'`: an email thread. The keyboard does not type the Smart Reply into the input. Use [`onInsertInputSuggestion`](#oninsertinputsuggestion-ios) to receive it, for example to write a longer reply.
+- `'base'`: a general conversation.
+
+```tsx
+<TextInput
+  conversationContext={{
+    kind: 'message',
+    threadIdentifier: 'thread-1',
+    selfIdentifiers: ['me'],
+    responsePrimaryRecipientIdentifiers: ['maya'],
+    participantNameByIdentifier: {maya: {givenName: 'Maya'}},
+    entries: [
+      {
+        entryIdentifier: 'm1',
+        senderIdentifier: 'maya',
+        primaryRecipientIdentifiers: ['me'],
+        sentDate: Date.now(),
+        text: 'How about 7:30, or should we do 8?',
+        dataKind: 'text',
+        wasSentBySelf: false,
+      },
+    ],
+  }}
+/>
+```
+
+Fields for every `kind`:
+
+| Name                                | Type            | Description                                                                                                                                                                                 |
+| ----------------------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| threadIdentifier                    | string          | A unique ID for the thread. It stays the same for the life of the thread.                                                                                                                   |
+| selfIdentifiers                     | array of string | The IDs of the user of the app.                                                                                                                                                             |
+| responsePrimaryRecipientIdentifiers | array of string | The IDs of the people who receive the reply.                                                                                                                                                |
+| participantNameByIdentifier         | object          | Maps each participant ID to a name object. The name fields are all optional: `namePrefix`, `givenName`, `middleName`, `familyName`, `nameSuffix`, `nickname`, and `phoneticRepresentation`. |
+| entries                             | array of object | The messages in the thread. See the entry fields below.                                                                                                                                     |
+
+Extra fields for `kind: 'message'`:
+
+| Name   | Type | Description                                           |
+| ------ | ---- | ----------------------------------------------------- |
+| isJunk | bool | Optional. `true` if the thread is junk, such as spam. |
+
+Extra fields for `kind: 'mail'`:
+
+| Name                                  | Type            | Description                                           |
+| ------------------------------------- | --------------- | ----------------------------------------------------- |
+| responseSubject                       | string          | The subject line of the reply.                        |
+| responseHasCustomSignature            | bool            | Optional. `true` if the reply has a custom signature. |
+| responseSecondaryRecipientIdentifiers | array of string | The IDs of the CC and BCC recipients of the reply.    |
+
+Fields for each entry:
+
+| Name                                  | Type                                                                   | Description                                                                                                                                         |
+| ------------------------------------- | ---------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| entryIdentifier                       | string                                                                 | A unique ID for the entry.                                                                                                                          |
+| senderIdentifier                      | string                                                                 | The ID of the sender.                                                                                                                               |
+| primaryRecipientIdentifiers           | array of string                                                        | The IDs of the recipients.                                                                                                                          |
+| sentDate                              | number                                                                 | When the entry was sent, as a Unix timestamp in milliseconds, for example `Date.now()`. An entry without a valid number is skipped, with a warning. |
+| text                                  | string                                                                 | The text of the entry.                                                                                                                              |
+| replyThreadIdentifier                 | string                                                                 | Optional. The `entryIdentifier` of the entry that this entry replies to.                                                                            |
+| dataKind                              | enum('text', 'attachment', 'other')                                    | `kind: 'message'` only. The type of content in the entry.                                                                                           |
+| wasSentBySelf                         | bool                                                                   | `kind: 'message'` only. `true` if the user of the app sent the entry.                                                                               |
+| kind                                  | enum('none', 'personal', 'promotion', 'social', 'transaction', 'news') | `kind: 'mail'` only. The category of the email.                                                                                                     |
+| responseSecondaryRecipientIdentifiers | array of string                                                        | `kind: 'mail'` only. The IDs of the CC and BCC recipients of the entry.                                                                             |
+
+The keyboard does not always show Smart Replies. For example, in a chat thread, the input must be empty and the last entry must come from another person. See Apple's guide [Adopting Smart Reply in your messaging or email app](https://developer.apple.com/documentation/uikit/adopting-smart-reply-in-your-messaging-or-email-app) for the full list.
+
+| Type           |
+| -------------- |
+| object, `null` |
+
+---
+
 ### `dataDetectorTypes` <div className="label ios">iOS</div>
 
 Determines the types of data converted to clickable URLs in the text input. Only valid if `multiline={true}` and `editable={false}`. By default no data types are detected.
@@ -302,12 +382,15 @@ Possible values for `dataDetectorTypes` are:
 - `'link'`
 - `'address'`
 - `'calendarEvent'`
+- `'trackingNumber'`
+- `'flightNumber'`
+- `'lookupSuggestion'`
 - `'none'`
 - `'all'`
 
-| Type                                                                                                                                                     |
-| -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| enum('phoneNumber', 'link', 'address', 'calendarEvent', 'none', 'all'), ,array of enum('phoneNumber', 'link', 'address', 'calendarEvent', 'none', 'all') |
+| Type                                                                                                                                                                                                                                                                 |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| enum('phoneNumber', 'link', 'address', 'calendarEvent', 'trackingNumber', 'flightNumber', 'lookupSuggestion', 'none', 'all'), ,array of enum('phoneNumber', 'link', 'address', 'calendarEvent', 'trackingNumber', 'flightNumber', 'lookupSuggestion', 'none', 'all') |
 
 ---
 
@@ -517,6 +600,7 @@ _iOS Only_
 The following values work on iOS only:
 
 - `ascii-capable`
+- `ascii-capable-number-pad`
 - `numbers-and-punctuation`
 - `name-phone-pad`
 - `twitter`
@@ -528,9 +612,9 @@ The following values work on Android only:
 
 - `visible-password`
 
-| Type                                                                                                                                                                                                    |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| enum('default', 'email-address', 'numeric', 'phone-pad', 'ascii-capable', 'numbers-and-punctuation', 'url', 'number-pad', 'name-phone-pad', 'decimal-pad', 'twitter', 'web-search', 'visible-password') |
+| Type                                                                                                                                                                                                                                |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| enum('default', 'email-address', 'numeric', 'phone-pad', 'ascii-capable', 'ascii-capable-number-pad', 'numbers-and-punctuation', 'url', 'number-pad', 'name-phone-pad', 'decimal-pad', 'twitter', 'web-search', 'visible-password') |
 
 ---
 
@@ -662,6 +746,16 @@ Callback that is called when text input ends.
 
 ---
 
+### `onPress`
+
+Called when a single tap gesture is detected.
+
+| Type                                                   |
+| ------------------------------------------------------ |
+| `md ({nativeEvent: [PressEvent](pressevent)}) => void` |
+
+---
+
 ### `onPressIn`
 
 Callback that is called when a touch is engaged.
@@ -689,6 +783,33 @@ Callback that is called when the text input is focused.
 | Type                                                     |
 | -------------------------------------------------------- |
 | `md ({nativeEvent: [TargetEvent](targetevent)}) => void` |
+
+---
+
+### `onInsertInputSuggestion` <div className="label ios">iOS</div>
+
+Callback that is called when the user taps a keyboard suggestion that the app must handle. Requires iOS 18.4 or later.
+
+`nativeEvent.kind` tells you the type of suggestion:
+
+- `'smartReply'`: a Smart Reply for a [`conversationContext`](#conversationcontext-ios) with `kind: 'mail'`. `nativeEvent.smartReply` contains the text of the Smart Reply. The keyboard does not type it into the input, so if this prop is not set, nothing happens when the user taps a mail Smart Reply. Smart Replies for `kind: 'message'` are typed into the input and do not call this callback.
+- `'photoSearch'` (iOS 27 and later): the keyboard found a request for photos, for example when the last entry in the conversation asks for photos. `whoValues`, `whatValues`, `whereValues`, and `whenValues` contain the people, subjects, places, and times to search for. For "photos from Paris last summer", `whereValues` is `['Paris']` and `whenValues` is `['last summer']`.
+- `'base'`: another type of suggestion.
+
+```tsx
+<TextInput
+  conversationContext={mailContext}
+  onInsertInputSuggestion={({nativeEvent}) => {
+    if (nativeEvent.kind === 'smartReply') {
+      setDraft(nativeEvent.smartReply);
+    }
+  }}
+/>
+```
+
+| Type                                                                                           |
+| ---------------------------------------------------------------------------------------------- |
+| (`{nativeEvent: {kind, smartReply, whoValues, whatValues, whereValues, whenValues} }`) => void |
 
 ---
 
@@ -957,17 +1078,36 @@ For both single line and multiline inputs:
 
 ### `textAlign`
 
-Align the input text to the left, center, or right sides of the input field.
+Align the input text. The `start` and `end` values align text to the start or end edge based on the layout direction. Unlike `left` and `right`, these values adapt to right-to-left layouts.
 
 Possible values for `textAlign` are:
 
 - `left`
 - `center`
 - `right`
+- `start`
+- `end`
 
-| Type                            |
-| ------------------------------- |
-| enum('left', 'center', 'right') |
+| Type                                            |
+| ----------------------------------------------- |
+| enum('left', 'center', 'right', 'start', 'end') |
+
+---
+
+### `textAlignVertical` <div className="label android">Android</div>
+
+Align the input text to the top, center, or bottom of the field. The default value is `auto`.
+
+Possible values for `textAlignVertical` are:
+
+- `auto`
+- `top`
+- `bottom`
+- `center`
+
+| Type                                    |
+| --------------------------------------- |
+| enum('auto', 'top', 'bottom', 'center') |
 
 ---
 
@@ -997,6 +1137,8 @@ Possible values for `textContentType` are:
 - `birthdateDay` (iOS 17+)
 - `birthdateMonth` (iOS 17+)
 - `birthdateYear` (iOS 17+)
+- `cellularEID` (iOS 17.4+)
+- `cellularIMEI` (iOS 17.4+)
 - `countryName`
 - `creditCardExpiration` (iOS 17+)
 - `creditCardExpirationMonth` (iOS 17+)
@@ -1008,8 +1150,10 @@ Possible values for `textContentType` are:
 - `creditCardNumber`
 - `creditCardSecurityCode` (iOS 17+)
 - `creditCardType` (iOS 17+)
+- `dateTime`
 - `emailAddress`
 - `familyName`
+- `flightNumber`
 - `fullStreetAddress`
 - `givenName`
 - `jobTitle`
@@ -1024,6 +1168,7 @@ Possible values for `textContentType` are:
 - `organizationName`
 - `password`
 - `postalCode`
+- `shipmentTrackingNumber`
 - `streetAddressLine1`
 - `streetAddressLine2`
 - `sublocality`
@@ -1031,9 +1176,9 @@ Possible values for `textContentType` are:
 - `URL`
 - `username`
 
-| Type                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| enum('none', 'addressCity', 'addressCityAndState', 'addressState', 'birthdate', 'birthdateDay', 'birthdateMonth', 'birthdateYear', 'countryName', 'creditCardExpiration', 'creditCardExpirationMonth', 'creditCardExpirationYear', 'creditCardFamilyName', 'creditCardGivenName', 'creditCardMiddleName', 'creditCardName', 'creditCardNumber', 'creditCardSecurityCode', 'creditCardType', 'emailAddress', 'familyName', 'fullStreetAddress', 'givenName', 'jobTitle', 'location', 'middleName', 'name', 'namePrefix', 'nameSuffix', 'newPassword', 'nickname', 'oneTimeCode', 'organizationName', 'password', 'postalCode', 'streetAddressLine1', 'streetAddressLine2', 'sublocality', 'telephoneNumber', 'URL', 'username') |
+| Type                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| enum('none', 'addressCity', 'addressCityAndState', 'addressState', 'birthdate', 'birthdateDay', 'birthdateMonth', 'birthdateYear', 'cellularEID', 'cellularIMEI', 'countryName', 'creditCardExpiration', 'creditCardExpirationMonth', 'creditCardExpirationYear', 'creditCardFamilyName', 'creditCardGivenName', 'creditCardMiddleName', 'creditCardName', 'creditCardNumber', 'creditCardSecurityCode', 'creditCardType', 'dateTime', 'emailAddress', 'familyName', 'flightNumber', 'fullStreetAddress', 'givenName', 'jobTitle', 'location', 'middleName', 'name', 'namePrefix', 'nameSuffix', 'newPassword', 'nickname', 'oneTimeCode', 'organizationName', 'password', 'postalCode', 'shipmentTrackingNumber', 'streetAddressLine1', 'streetAddressLine2', 'sublocality', 'telephoneNumber', 'URL', 'username') |
 
 ---
 
