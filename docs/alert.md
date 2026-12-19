@@ -177,6 +177,183 @@ Create and display a prompt to enter some text in form of Alert.
 | keyboardType                                               | string                                          | The keyboard type of first text field (if exists). One of TextInput [keyboardTypes](textinput#keyboardtype).                                                                                          |
 | options                                                    | [AlertOptions](alert#alertoptions)              | An optional Alert configuration.                                                                                                                                                                      |
 
+<details>
+<summary>Try Alert.prompt</summary>
+
+Choose the prompt `type`, optionally set a `defaultValue` and a `keyboardType`, then press **Open prompt**. The text you submit appears below the button. With `'login-password'`, the login and the password are reported separately, and `keyboardType` applies only to the login field. With `'default'`, the alert has no text input.
+
+```SnackPlayer name=Alert%20Prompt&supportedPlatforms=ios&ext=tsx
+import {useState} from 'react';
+import {
+  Alert,
+  Button,
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
+import {SafeAreaProvider, SafeAreaView} from 'react-native-safe-area-context';
+
+type PromptType = 'default' | 'plain-text' | 'secure-text' | 'login-password';
+
+const TYPES: PromptType[] = [
+  'default',
+  'plain-text',
+  'secure-text',
+  'login-password',
+];
+
+const KEYBOARD_TYPES = ['default', 'email-address', 'numeric', 'phone-pad'];
+
+const App = () => {
+  const [type, setType] = useState<PromptType>('plain-text');
+  const [keyboardType, setKeyboardType] = useState('default');
+  const [defaultValue, setDefaultValue] = useState('');
+  const [result, setResult] = useState('Nothing submitted yet.');
+
+  const openPrompt = () =>
+    Alert.prompt(
+      'Prompt Title',
+      'My prompt message',
+      [
+        {
+          text: 'Cancel',
+          style: 'cancel',
+          onPress: () => setResult('Prompt cancelled.'),
+        },
+        {
+          text: 'Submit',
+          onPress: (value: unknown) => {
+            if (type === 'login-password') {
+              // For 'login-password', iOS passes an object instead of a string.
+              const {login, password} = value as {
+                login: string;
+                password: string;
+              };
+              setResult(`Login: "${login}"\nPassword: "${password}"`);
+            } else if (type === 'default') {
+              setResult('Submitted (no input).');
+            } else {
+              setResult(`Text: "${value}"`);
+            }
+          },
+        },
+      ],
+      type,
+      defaultValue,
+      keyboardType,
+    );
+
+  return (
+    <SafeAreaProvider>
+      <SafeAreaView style={styles.container}>
+        <Text style={styles.label}>type</Text>
+        <View style={styles.chips}>
+          {TYPES.map(item => (
+            <Chip
+              key={item}
+              label={item}
+              selected={type === item}
+              onPress={() => setType(item)}
+            />
+          ))}
+        </View>
+
+        <Text style={styles.label}>keyboardType</Text>
+        <View style={styles.chips}>
+          {KEYBOARD_TYPES.map(item => (
+            <Chip
+              key={item}
+              label={item}
+              selected={keyboardType === item}
+              onPress={() => setKeyboardType(item)}
+            />
+          ))}
+        </View>
+
+        <Text style={styles.label}>defaultValue</Text>
+        <TextInput
+          style={styles.input}
+          value={defaultValue}
+          onChangeText={setDefaultValue}
+          placeholder="Optional default text"
+          autoCapitalize="none"
+        />
+
+        <Button title="Open prompt" onPress={openPrompt} />
+        <Text style={styles.result}>{result}</Text>
+      </SafeAreaView>
+    </SafeAreaProvider>
+  );
+};
+
+const Chip = ({
+  label,
+  selected,
+  onPress,
+}: {
+  label: string;
+  selected: boolean;
+  onPress: () => void;
+}) => (
+  <Pressable
+    onPress={onPress}
+    style={[styles.chip, selected && styles.chipSelected]}>
+    <Text style={[styles.chipText, selected && styles.chipTextSelected]}>
+      {label}
+    </Text>
+  </Pressable>
+);
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    justifyContent: 'center',
+    padding: 16,
+    gap: 12,
+  },
+  label: {
+    fontWeight: 'bold',
+  },
+  chips: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  chip: {
+    paddingVertical: 6,
+    paddingHorizontal: 12,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: '#007aff',
+  },
+  chipSelected: {
+    backgroundColor: '#007aff',
+  },
+  chipText: {
+    color: '#007aff',
+  },
+  chipTextSelected: {
+    color: '#fff',
+  },
+  input: {
+    height: 40,
+    borderWidth: 1,
+    borderColor: '#999',
+    borderRadius: 8,
+    paddingHorizontal: 10,
+  },
+  result: {
+    marginTop: 8,
+  },
+});
+
+export default App;
+```
+
+</details>
+
 ---
 
 ## Type Definitions
@@ -196,6 +373,160 @@ An iOS Alert button style.
 | `'default'`     | Default button style.     |
 | `'cancel'`      | Cancel button style.      |
 | `'destructive'` | Destructive button style. |
+
+<details>
+<summary>Try AlertButton styles</summary>
+
+Choose a `style` for each button and mark one as `isPreferred`, then press **Show alert** to see how iOS renders the buttons. Android ignores both `style` and `isPreferred`, so the buttons look the same there. iOS accepts only one `'cancel'` button and one preferred button per alert, so the example clears the previous choice when you pick a new one.
+
+```SnackPlayer name=Alert%20Button%20Styles&supportedPlatforms=ios&ext=tsx
+import {useState} from 'react';
+import {
+  Alert,
+  Button,
+  Pressable,
+  StyleSheet,
+  Switch,
+  Text,
+  View,
+} from 'react-native';
+import {SafeAreaProvider, SafeAreaView} from 'react-native-safe-area-context';
+
+type ButtonStyle = 'default' | 'cancel' | 'destructive';
+
+type ButtonConfig = {
+  text: string;
+  style: ButtonStyle;
+  isPreferred: boolean;
+};
+
+const STYLES: ButtonStyle[] = ['default', 'cancel', 'destructive'];
+
+const App = () => {
+  const [buttons, setButtons] = useState<ButtonConfig[]>([
+    {text: 'Cancel', style: 'cancel', isPreferred: false},
+    {text: 'Delete', style: 'destructive', isPreferred: false},
+    {text: 'OK', style: 'default', isPreferred: true},
+  ]);
+
+  const setStyle = (index: number, style: ButtonStyle) =>
+    setButtons(current =>
+      current.map((button, i) => {
+        if (i === index) {
+          return {...button, style};
+        }
+        // iOS allows a single 'cancel' button.
+        return style === 'cancel' && button.style === 'cancel'
+          ? {...button, style: 'default'}
+          : button;
+      }),
+    );
+
+  const setPreferred = (index: number, isPreferred: boolean) =>
+    setButtons(current =>
+      current.map((button, i) => ({
+        ...button,
+        // iOS allows a single preferred button.
+        isPreferred: i === index ? isPreferred : false,
+      })),
+    );
+
+  const showAlert = () =>
+    Alert.alert(
+      'Alert Title',
+      'My Alert Msg',
+      buttons.map(({text, style, isPreferred}) => ({
+        text,
+        style,
+        isPreferred,
+        onPress: () => console.log(`${text} pressed`),
+      })),
+    );
+
+  return (
+    <SafeAreaProvider>
+      <SafeAreaView style={styles.container}>
+        {buttons.map((button, index) => (
+          <View key={button.text} style={styles.row}>
+            <Text style={styles.label}>{button.text}</Text>
+            <View style={styles.chips}>
+              {STYLES.map(style => (
+                <Pressable
+                  key={style}
+                  onPress={() => setStyle(index, style)}
+                  style={[
+                    styles.chip,
+                    button.style === style && styles.chipSelected,
+                  ]}>
+                  <Text
+                    style={[
+                      styles.chipText,
+                      button.style === style && styles.chipTextSelected,
+                    ]}>
+                    {style}
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
+            <View style={styles.preferred}>
+              <Text>isPreferred</Text>
+              <Switch
+                value={button.isPreferred}
+                onValueChange={value => setPreferred(index, value)}
+              />
+            </View>
+          </View>
+        ))}
+        <Button title="Show alert" onPress={showAlert} />
+      </SafeAreaView>
+    </SafeAreaProvider>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    justifyContent: 'center',
+    padding: 16,
+    gap: 16,
+  },
+  row: {
+    gap: 8,
+  },
+  label: {
+    fontWeight: 'bold',
+  },
+  chips: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  chip: {
+    paddingVertical: 6,
+    paddingHorizontal: 12,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: '#007aff',
+  },
+  chipSelected: {
+    backgroundColor: '#007aff',
+  },
+  chipText: {
+    color: '#007aff',
+  },
+  chipTextSelected: {
+    color: '#fff',
+  },
+  preferred: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+});
+
+export default App;
+```
+
+</details>
 
 ---
 
