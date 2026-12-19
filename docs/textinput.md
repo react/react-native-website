@@ -616,6 +616,175 @@ The following values work on Android only:
 | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | enum('default', 'email-address', 'numeric', 'phone-pad', 'ascii-capable', 'ascii-capable-number-pad', 'numbers-and-punctuation', 'url', 'number-pad', 'name-phone-pad', 'decimal-pad', 'twitter', 'web-search', 'visible-password') |
 
+<details>
+<summary>Try `keyboardType` and `returnKeyType` values</summary>
+
+Pick a prop and a value to see how the keyboard changes. The same example also covers [`returnKeyType`](#returnkeytype). Values marked with a platform name are supported only there.
+
+```SnackPlayer name=TextInput%20keyboardType%20and%20returnKeyType&supportedPlatforms=ios,android&ext=tsx
+import {useState} from 'react';
+import {
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+  type TextInputProps,
+} from 'react-native';
+import {SafeAreaView, SafeAreaProvider} from 'react-native-safe-area-context';
+
+type Option = {value: string; platform?: 'iOS' | 'Android'};
+
+const KEYBOARD_TYPES: Option[] = [
+  {value: 'default'},
+  {value: 'number-pad'},
+  {value: 'decimal-pad'},
+  {value: 'numeric'},
+  {value: 'email-address'},
+  {value: 'phone-pad'},
+  {value: 'url'},
+  {value: 'ascii-capable', platform: 'iOS'},
+  {value: 'ascii-capable-number-pad', platform: 'iOS'},
+  {value: 'numbers-and-punctuation', platform: 'iOS'},
+  {value: 'name-phone-pad', platform: 'iOS'},
+  {value: 'twitter', platform: 'iOS'},
+  {value: 'web-search', platform: 'iOS'},
+  {value: 'visible-password', platform: 'Android'},
+];
+
+const RETURN_KEY_TYPES: Option[] = [
+  {value: 'done'},
+  {value: 'go'},
+  {value: 'next'},
+  {value: 'search'},
+  {value: 'send'},
+  {value: 'none', platform: 'Android'},
+  {value: 'previous', platform: 'Android'},
+  {value: 'default', platform: 'iOS'},
+  {value: 'emergency-call', platform: 'iOS'},
+  {value: 'google', platform: 'iOS'},
+  {value: 'join', platform: 'iOS'},
+  {value: 'route', platform: 'iOS'},
+  {value: 'yahoo', platform: 'iOS'},
+];
+
+const PROPS = ['keyboardType', 'returnKeyType'] as const;
+
+const App = () => {
+  const [prop, setProp] = useState<(typeof PROPS)[number]>('keyboardType');
+  const [value, setValue] = useState(KEYBOARD_TYPES[0].value);
+
+  const options = prop === 'keyboardType' ? KEYBOARD_TYPES : RETURN_KEY_TYPES;
+
+  const selectProp = (newProp: (typeof PROPS)[number]) => {
+    setProp(newProp);
+    setValue(
+      (newProp === 'keyboardType' ? KEYBOARD_TYPES : RETURN_KEY_TYPES)[0].value,
+    );
+  };
+
+  // The `key` remounts the input so the keyboard is rebuilt for every value.
+  const input =
+    prop === 'keyboardType' ? (
+      <TextInput
+        key={`${prop}-${value}`}
+        style={styles.input}
+        placeholder="Tap here to open the keyboard"
+        autoCapitalize="none"
+        autoCorrect={false}
+        keyboardType={value as TextInputProps['keyboardType']}
+      />
+    ) : (
+      <TextInput
+        key={`${prop}-${value}`}
+        style={styles.input}
+        placeholder="Tap here to open the keyboard"
+        autoCapitalize="none"
+        autoCorrect={false}
+        returnKeyType={value as TextInputProps['returnKeyType']}
+      />
+    );
+
+  return (
+    <SafeAreaProvider>
+      <SafeAreaView style={styles.container}>
+        <View style={styles.row}>
+          {PROPS.map(name => (
+            <Pressable
+              key={name}
+              onPress={() => selectProp(name)}
+              style={[styles.button, prop === name && styles.selected]}>
+              <Text style={prop === name && styles.selectedText}>{name}</Text>
+            </Pressable>
+          ))}
+        </View>
+        <Text style={styles.current}>
+          {prop}="{value}"
+        </Text>
+        {input}
+        <View style={styles.row}>
+          {options.map(option => (
+            <Pressable
+              key={option.value}
+              onPress={() => setValue(option.value)}
+              style={[
+                styles.button,
+                value === option.value && styles.selected,
+              ]}>
+              <Text style={value === option.value && styles.selectedText}>
+                {option.value}
+                {option.platform ? ` (${option.platform})` : ''}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
+      </SafeAreaView>
+    </SafeAreaProvider>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    padding: 12,
+  },
+  row: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    marginVertical: 8,
+  },
+  button: {
+    borderWidth: 1,
+    borderColor: 'gray',
+    borderRadius: 8,
+    paddingVertical: 6,
+    paddingHorizontal: 10,
+  },
+  selected: {
+    backgroundColor: 'dodgerblue',
+    borderColor: 'dodgerblue',
+  },
+  selectedText: {
+    color: 'white',
+  },
+  current: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    marginVertical: 8,
+  },
+  input: {
+    height: 40,
+    borderWidth: 1,
+    padding: 10,
+  },
+});
+
+export default App;
+```
+
+</details>
+
 ---
 
 ### `lineBreakStrategyIOS` <div className="label ios">iOS</div>
