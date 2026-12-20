@@ -227,7 +227,14 @@ Possible values:
 
 ```SnackPlayer name=Modal%20presentationStyle&supportedPlatforms=ios&ext=tsx
 import {useState} from 'react';
-import {Modal, Pressable, StyleSheet, Text, View} from 'react-native';
+import {
+  Modal,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+  useColorScheme,
+} from 'react-native';
 import {SafeAreaView, SafeAreaProvider} from 'react-native-safe-area-context';
 
 const STYLES = [
@@ -240,11 +247,16 @@ const STYLES = [
 const App = () => {
   const [modalVisible, setModalVisible] = useState(false);
   const [style, setStyle] = useState<(typeof STYLES)[number]>('pageSheet');
+  const isDark = useColorScheme() === 'dark';
+  const theme = {
+    background: {backgroundColor: isDark ? 'black' : 'white'},
+    text: {color: isDark ? 'white' : 'black'},
+  };
 
   return (
     <SafeAreaProvider>
-      <SafeAreaView style={styles.container}>
-        <Text style={styles.title}>presentationStyle</Text>
+      <SafeAreaView style={[styles.container, theme.background]}>
+        <Text style={[styles.title, theme.text]}>presentationStyle</Text>
         <View style={styles.options}>
           {STYLES.map(option => (
             <Pressable
@@ -261,7 +273,7 @@ const App = () => {
             </Pressable>
           ))}
         </View>
-        <Text style={styles.current}>Current: {style}</Text>
+        <Text style={[styles.current, theme.text]}>Current: {style}</Text>
         <Pressable
           style={[styles.button, styles.buttonOpen]}
           onPress={() => setModalVisible(true)}>
@@ -272,9 +284,9 @@ const App = () => {
           presentationStyle={style}
           visible={modalVisible}
           onRequestClose={() => setModalVisible(false)}>
-          <View style={styles.modalContent}>
-            <Text style={styles.title}>{style}</Text>
-            <Text style={styles.modalText}>
+          <View style={[styles.modalContent, theme.background]}>
+            <Text style={[styles.title, theme.text]}>{style}</Text>
+            <Text style={[styles.modalText, theme.text]}>
               This modal uses presentationStyle="{style}".
             </Text>
             <Pressable
@@ -347,7 +359,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     padding: 16,
-    backgroundColor: 'white',
   },
   modalText: {
     marginBottom: 15,
