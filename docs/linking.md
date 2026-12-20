@@ -773,3 +773,15 @@ Launch an Android intent with extras.
 | ----------------------------------------------------------- | ---------------------------------------------------------- |
 | action <div className="label basic required">Required</div> | string                                                     |
 | extras                                                      | `Array<{key: string, value: string ｜ number ｜ boolean}>` |
+
+## Type Definitions
+
+### EventSubscription
+
+Returned by `addEventListener()`.
+
+```tsx
+interface EventSubscription {
+  remove(): void;
+}
+```

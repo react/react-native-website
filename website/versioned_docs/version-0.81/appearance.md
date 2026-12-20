@@ -100,3 +100,15 @@ static addChangeListener(
 ```
 
 Add an event handler that is fired when appearance preferences change.
+
+## Type Definitions
+
+### EventSubscription
+
+Returned by `addChangeListener()`.
+
+```tsx
+interface EventSubscription {
+  remove(): void;
+}
+```

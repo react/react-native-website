@@ -148,3 +148,15 @@ Example: `const {height, width} = Dimensions.get('window');`
 | height    | number |
 | scale     | number |
 | fontScale | number |
+
+---
+
+### EventSubscription
+
+Returned by `addEventListener()`.
+
+```tsx
+interface EventSubscription {
+  remove(): void;
+}
+```

@@ -169,3 +169,15 @@ For Android the `window` dimension will be reduced by the size of status bar (if
 | Name       | Type   |
 | ---------- | ------ |
 | densityDpi | number |
+
+---
+
+### EventSubscription
+
+Returned by `addEventListener()`.
+
+```tsx
+interface EventSubscription {
+  remove(): void;
+}
+```
