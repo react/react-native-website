@@ -100,7 +100,7 @@ export default App;
 
 ### [View Props](view.md#props)
 
-Inherits [View Props](view.md#props).
+Only `children` and `testID` of the [View Props](view.md#props) are used. All other View props, such as `style`, `onLayout` and `accessibilityLabel`, are ignored.
 
 ---
 
@@ -210,7 +210,7 @@ The `onShow` prop allows passing a function that will be called once the modal h
 
 ### `presentationStyle` <div className="label ios">iOS</div>
 
-The `presentationStyle` prop controls how the modal appears (generally on larger devices such as iPad or plus-sized iPhones). See https://developer.apple.com/reference/uikit/uimodalpresentationstyle for details.
+The `presentationStyle` prop controls how the modal appears (generally on larger devices such as iPad or plus-sized iPhones). See https://developer.apple.com/reference/uikit/uimodalpresentationstyle for details. On iOS with the New Architecture, this prop is ignored when [`transparent`](#transparent) is `true`.
 
 Possible values:
 
@@ -249,7 +249,7 @@ The `supportedOrientations` prop allows the modal to be rotated to any of the sp
 
 ### `transparent`
 
-The `transparent` prop determines whether your modal will fill the entire view. Setting this to `true` will render the modal over a transparent background.
+The `transparent` prop determines whether your modal will fill the entire view. Setting this to `true` will render the modal over a transparent background. On iOS with the New Architecture, `transparent={true}` also presents the modal as `overFullScreen`, so the `presentationStyle` prop is ignored.
 
 | Type | Default |
 | ---- | ------- |
