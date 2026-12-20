@@ -619,7 +619,7 @@ The following values work on Android only:
 #### Example
 
 ```SnackPlayer name=TextInput%20keyboardType&supportedPlatforms=ios,android&ext=tsx
-import {useRef, useState} from 'react';
+import {useRef, useState, type ComponentRef} from 'react';
 import {
   Pressable,
   StyleSheet,
@@ -651,7 +651,7 @@ const KEYBOARD_TYPES: {value: KeyboardType; platform?: 'iOS' | 'Android'}[] = [
 
 const App = () => {
   const [keyboardType, setKeyboardType] = useState<KeyboardType>('default');
-  const inputRef = useRef<TextInput>(null);
+  const inputRef = useRef<ComponentRef<typeof TextInput>>(null);
 
   const select = (value: KeyboardType) => {
     setKeyboardType(value);
@@ -1060,7 +1060,7 @@ The following values work on iOS only:
 #### Example
 
 ```SnackPlayer name=TextInput%20returnKeyType&supportedPlatforms=ios,android&ext=tsx
-import {useRef, useState} from 'react';
+import {useRef, useState, type ComponentRef} from 'react';
 import {
   Pressable,
   StyleSheet,
@@ -1094,7 +1094,7 @@ const RETURN_KEY_TYPES: {
 
 const App = () => {
   const [returnKeyType, setReturnKeyType] = useState<ReturnKeyType>('done');
-  const inputRef = useRef<TextInput>(null);
+  const inputRef = useRef<ComponentRef<typeof TextInput>>(null);
 
   const select = (value: ReturnKeyType) => {
     setReturnKeyType(value);
