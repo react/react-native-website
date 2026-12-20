@@ -223,8 +223,7 @@ Possible values:
 | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
 | enum(`'fullScreen'`, `'pageSheet'`, `'formSheet'`, `'overFullScreen'`) | `fullScreen` if `transparent={false}`<hr />`overFullScreen` if `transparent={true}` |
 
-<details>
-<summary>Try the presentation styles</summary>
+#### Example
 
 ```SnackPlayer name=Modal%20presentationStyle&supportedPlatforms=ios&ext=tsx
 import {useState} from 'react';
@@ -358,8 +357,6 @@ const styles = StyleSheet.create({
 
 export default App;
 ```
-
-</details>
 
 ---
 
