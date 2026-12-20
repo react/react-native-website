@@ -177,10 +177,9 @@ Create and display a prompt to enter some text in form of Alert.
 | keyboardType                                               | string                                          | The keyboard type of first text field (if exists). One of TextInput [keyboardTypes](textinput#keyboardtype).                                                                                          |
 | options                                                    | [AlertOptions](alert#alertoptions)              | An optional Alert configuration.                                                                                                                                                                      |
 
-<details>
-<summary>Try Alert.prompt</summary>
+#### Example
 
-Choose the prompt `type`, optionally set a `defaultValue` and a `keyboardType`, then press **Open prompt**. The text you submit appears below the button. With `'login-password'`, the login and the password are reported separately, and `keyboardType` applies only to the login field. With `'default'`, the alert has no text input.
+With `'login-password'`, `keyboardType` applies only to the login field.
 
 ```SnackPlayer name=Alert%20Prompt&supportedPlatforms=ios&ext=tsx
 import {useState} from 'react';
@@ -352,8 +351,6 @@ const styles = StyleSheet.create({
 export default App;
 ```
 
-</details>
-
 ---
 
 ## Type Definitions
@@ -374,10 +371,9 @@ An iOS Alert button style.
 | `'cancel'`      | Cancel button style.      |
 | `'destructive'` | Destructive button style. |
 
-<details>
-<summary>Try AlertButton styles</summary>
+#### Example
 
-Choose a `style` for each button and mark one as `isPreferred`, then press **Show alert** to see how iOS renders the buttons. Android ignores both `style` and `isPreferred`, so the buttons look the same there. iOS accepts only one `'cancel'` button and one preferred button per alert, so the example clears the previous choice when you pick a new one.
+iOS accepts only one `'cancel'` button and one preferred button per alert, so the example clears the previous choice when you pick a new one.
 
 ```SnackPlayer name=Alert%20Button%20Styles&supportedPlatforms=ios&ext=tsx
 import {useState} from 'react';
@@ -525,8 +521,6 @@ const styles = StyleSheet.create({
 
 export default App;
 ```
-
-</details>
 
 ---
 
