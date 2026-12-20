@@ -446,14 +446,16 @@ Fires at most once per frame during scrolling. The event has the following shape
     contentOffset: {x, y},
     contentSize: {height, width},
     layoutMeasurement: {height, width},
-    velocity: {x, y},
     responderIgnoreScroll: boolean,
-    zoomScale,
+    // Android only
+    velocity: {x, y},
     // iOS only
-    targetContentOffset: {x, y}
+    zoomScale
   }
 }
 ```
+
+On Android, `contentInset` is always zero. On iOS, `velocity` and `targetContentOffset` are not part of this event; they are only provided by [`onScrollEndDrag`](#onscrollenddrag).
 
 | Type     |
 | -------- |
@@ -577,7 +579,7 @@ Note that the view can always be scrolled by calling `scrollTo`.
 
 ### `scrollEventThrottle`
 
-Limits how often scroll events will be fired while scrolling, specified as a time interval in ms. This may be useful when expensive work is performed in response to scrolling. Values &le; `16` will disable throttling, regardless of the refresh rate of the device.
+Limits how often scroll events will be fired while scrolling, specified as a time interval in ms. This may be useful when expensive work is performed in response to scrolling. Values &le; `16` will disable throttling, regardless of the refresh rate of the device. Negative values behave differently on each platform. On Android, they do not throttle, the same as `0`. On iOS with the New Architecture, only the events at the start and end of a drag, a momentum scroll or a programmatic scroll are sent.
 
 | Type   | Default |
 | ------ | ------- |
@@ -764,6 +766,8 @@ scrollTo(
 ```
 
 Scrolls to a given x, y offset, either immediately, with a smooth animation.
+
+If `x` or `y` is omitted, it is treated as `0`. The scroll view moves that axis back to its start instead of keeping the current offset, so `scrollTo({y: 100})` also scrolls horizontally to `0`.
 
 **Example:**
 
