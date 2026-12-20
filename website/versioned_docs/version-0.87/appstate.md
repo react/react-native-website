@@ -118,5 +118,5 @@ Sets up a function that will be called whenever the specified event type on AppS
 ### `currentState`
 
 ```tsx
-static currentState: AppStateStatus;
+static currentState: string | null | undefined;
 ```
