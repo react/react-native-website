@@ -626,6 +626,7 @@ import {
   Text,
   TextInput,
   View,
+  useColorScheme,
   type TextInputProps,
 } from 'react-native';
 import {SafeAreaView, SafeAreaProvider} from 'react-native-safe-area-context';
@@ -652,6 +653,8 @@ const KEYBOARD_TYPES: {value: KeyboardType; platform?: 'iOS' | 'Android'}[] = [
 const App = () => {
   const [keyboardType, setKeyboardType] = useState<KeyboardType>('default');
   const inputRef = useRef<ComponentRef<typeof TextInput>>(null);
+  const isDark = useColorScheme() === 'dark';
+  const textColor = isDark ? 'white' : 'black';
 
   const select = (value: KeyboardType) => {
     setKeyboardType(value);
@@ -661,12 +664,19 @@ const App = () => {
 
   return (
     <SafeAreaProvider>
-      <SafeAreaView style={styles.container}>
-        <Text style={styles.current}>keyboardType="{keyboardType}"</Text>
+      <SafeAreaView
+        style={[
+          styles.container,
+          {backgroundColor: isDark ? 'black' : 'white'},
+        ]}>
+        <Text style={[styles.current, {color: textColor}]}>
+          keyboardType="{keyboardType}"
+        </Text>
         <TextInput
           ref={inputRef}
-          style={styles.input}
+          style={[styles.input, {color: textColor}]}
           placeholder="Tap here to open the keyboard"
+          placeholderTextColor="gray"
           autoCapitalize="none"
           autoCorrect={false}
           keyboardType={keyboardType}
@@ -680,7 +690,12 @@ const App = () => {
                 styles.button,
                 keyboardType === value && styles.selected,
               ]}>
-              <Text style={keyboardType === value && styles.selectedText}>
+              <Text
+                style={
+                  keyboardType === value
+                    ? styles.selectedText
+                    : {color: textColor}
+                }>
                 {value}
                 {platform ? ` (${platform})` : ''}
               </Text>
@@ -725,6 +740,7 @@ const styles = StyleSheet.create({
   input: {
     height: 40,
     borderWidth: 1,
+    borderColor: 'gray',
     padding: 10,
   },
 });
@@ -1067,6 +1083,7 @@ import {
   Text,
   TextInput,
   View,
+  useColorScheme,
   type TextInputProps,
 } from 'react-native';
 import {SafeAreaView, SafeAreaProvider} from 'react-native-safe-area-context';
@@ -1095,6 +1112,8 @@ const RETURN_KEY_TYPES: {
 const App = () => {
   const [returnKeyType, setReturnKeyType] = useState<ReturnKeyType>('done');
   const inputRef = useRef<ComponentRef<typeof TextInput>>(null);
+  const isDark = useColorScheme() === 'dark';
+  const textColor = isDark ? 'white' : 'black';
 
   const select = (value: ReturnKeyType) => {
     setReturnKeyType(value);
@@ -1104,12 +1123,19 @@ const App = () => {
 
   return (
     <SafeAreaProvider>
-      <SafeAreaView style={styles.container}>
-        <Text style={styles.current}>returnKeyType="{returnKeyType}"</Text>
+      <SafeAreaView
+        style={[
+          styles.container,
+          {backgroundColor: isDark ? 'black' : 'white'},
+        ]}>
+        <Text style={[styles.current, {color: textColor}]}>
+          returnKeyType="{returnKeyType}"
+        </Text>
         <TextInput
           ref={inputRef}
-          style={styles.input}
+          style={[styles.input, {color: textColor}]}
           placeholder="Tap here to open the keyboard"
+          placeholderTextColor="gray"
           autoCapitalize="none"
           autoCorrect={false}
           returnKeyType={returnKeyType}
@@ -1123,7 +1149,12 @@ const App = () => {
                 styles.button,
                 returnKeyType === value && styles.selected,
               ]}>
-              <Text style={returnKeyType === value && styles.selectedText}>
+              <Text
+                style={
+                  returnKeyType === value
+                    ? styles.selectedText
+                    : {color: textColor}
+                }>
                 {value}
                 {platform ? ` (${platform})` : ''}
               </Text>
@@ -1168,6 +1199,7 @@ const styles = StyleSheet.create({
   input: {
     height: 40,
     borderWidth: 1,
+    borderColor: 'gray',
     padding: 10,
   },
 });
