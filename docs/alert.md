@@ -191,6 +191,7 @@ import {
   Text,
   TextInput,
   View,
+  useColorScheme,
 } from 'react-native';
 import {SafeAreaProvider, SafeAreaView} from 'react-native-safe-area-context';
 
@@ -210,6 +211,11 @@ const App = () => {
   const [keyboardType, setKeyboardType] = useState('default');
   const [defaultValue, setDefaultValue] = useState('');
   const [result, setResult] = useState('Nothing submitted yet.');
+  const isDark = useColorScheme() === 'dark';
+  const theme = {
+    background: {backgroundColor: isDark ? 'black' : 'white'},
+    text: {color: isDark ? 'white' : 'black'},
+  };
 
   const openPrompt = () =>
     Alert.prompt(
@@ -246,8 +252,8 @@ const App = () => {
 
   return (
     <SafeAreaProvider>
-      <SafeAreaView style={styles.container}>
-        <Text style={styles.label}>type</Text>
+      <SafeAreaView style={[styles.container, theme.background]}>
+        <Text style={[styles.label, theme.text]}>type</Text>
         <View style={styles.chips}>
           {TYPES.map(item => (
             <Chip
@@ -259,7 +265,7 @@ const App = () => {
           ))}
         </View>
 
-        <Text style={styles.label}>keyboardType</Text>
+        <Text style={[styles.label, theme.text]}>keyboardType</Text>
         <View style={styles.chips}>
           {KEYBOARD_TYPES.map(item => (
             <Chip
@@ -271,17 +277,18 @@ const App = () => {
           ))}
         </View>
 
-        <Text style={styles.label}>defaultValue</Text>
+        <Text style={[styles.label, theme.text]}>defaultValue</Text>
         <TextInput
-          style={styles.input}
+          style={[styles.input, theme.text]}
           value={defaultValue}
           onChangeText={setDefaultValue}
           placeholder="Optional default text"
+          placeholderTextColor="gray"
           autoCapitalize="none"
         />
 
         <Button title="Open prompt" onPress={openPrompt} />
-        <Text style={styles.result}>{result}</Text>
+        <Text style={[styles.result, theme.text]}>{result}</Text>
       </SafeAreaView>
     </SafeAreaProvider>
   );
@@ -385,6 +392,7 @@ import {
   Switch,
   Text,
   View,
+  useColorScheme,
 } from 'react-native';
 import {SafeAreaProvider, SafeAreaView} from 'react-native-safe-area-context';
 
@@ -404,6 +412,11 @@ const App = () => {
     {text: 'Delete', style: 'destructive', isPreferred: false},
     {text: 'OK', style: 'default', isPreferred: true},
   ]);
+  const isDark = useColorScheme() === 'dark';
+  const theme = {
+    background: {backgroundColor: isDark ? 'black' : 'white'},
+    text: {color: isDark ? 'white' : 'black'},
+  };
 
   const setStyle = (index: number, style: ButtonStyle) =>
     setButtons(current =>
@@ -441,10 +454,10 @@ const App = () => {
 
   return (
     <SafeAreaProvider>
-      <SafeAreaView style={styles.container}>
+      <SafeAreaView style={[styles.container, theme.background]}>
         {buttons.map((button, index) => (
           <View key={button.text} style={styles.row}>
-            <Text style={styles.label}>{button.text}</Text>
+            <Text style={[styles.label, theme.text]}>{button.text}</Text>
             <View style={styles.chips}>
               {STYLES.map(style => (
                 <Pressable
@@ -465,7 +478,7 @@ const App = () => {
               ))}
             </View>
             <View style={styles.preferred}>
-              <Text>isPreferred</Text>
+              <Text style={theme.text}>isPreferred</Text>
               <Switch
                 value={button.isPreferred}
                 onValueChange={value => setPreferred(index, value)}
