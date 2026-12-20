@@ -86,9 +86,9 @@ Color of the progress bar.
 
 If the progress bar will show indeterminate progress. Note that this can only be false if styleAttr is Horizontal, and requires a `progress` value.
 
-| Type              | Required |
-| ----------------- | -------- |
-| indeterminateType | No       |
+| Type    | Required |
+| ------- | -------- |
+| boolean | No       |
 
 ---
 
