@@ -65,7 +65,43 @@ export default App;
 ### `constants`
 
 ```tsx
-static constants: PlatformConstants;
+static constants:
+  | {
+      // Android
+      isTesting: boolean;
+      isDisableAnimations?: boolean;
+      reactNativeVersion: {
+        major: number;
+        minor: number;
+        patch: number;
+        prerelease: string | null | undefined;
+      };
+      Version: number;
+      Release: string;
+      Serial: string;
+      Fingerprint: string;
+      Model: string;
+      ServerHost?: string;
+      uiMode: string;
+      Brand: string;
+      Manufacturer: string;
+    }
+  | {
+      // iOS
+      isTesting: boolean;
+      isDisableAnimations?: boolean;
+      reactNativeVersion: {
+        major: number;
+        minor: number;
+        patch: number;
+        prerelease: string | null | undefined;
+      };
+      forceTouchAvailable: boolean;
+      osVersion: string;
+      systemName: string;
+      interfaceIdiom: string;
+      isMacCatalyst?: boolean;
+    };
 ```
 
 Returns an object which contains all available common and specific constants related to the platform.
@@ -90,6 +126,7 @@ Returns an object which contains all available common and specific constants rel
 | interfaceIdiom <div className="label ios">iOS</div>       | string  | No       | The interface type for the device. Read more about [UIUserInterfaceIdiom](https://developer.apple.com/documentation/uikit/uiuserinterfaceidiom).                                                  |
 | osVersion <div className="label ios">iOS</div>            | string  | No       | OS version constant specific to iOS.                                                                                                                                                              |
 | systemName <div className="label ios">iOS</div>           | string  | No       | OS name constant specific to iOS.                                                                                                                                                                 |
+| isMacCatalyst <div className="label ios">iOS</div>        | boolean | Yes      | `true` when the app is running on macOS through Mac Catalyst.                                                                                                                                     |
 
 ---
 
