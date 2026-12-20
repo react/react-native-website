@@ -418,9 +418,9 @@ If the rounded border is not visible, try applying `overflow: 'hidden'` as well.
 
 ### `borderTopWidth`
 
-| Type                              |
-| --------------------------------- |
-| number, string (percentage value) |
+| Type   |
+| ------ |
+| number |
 
 ---
 
