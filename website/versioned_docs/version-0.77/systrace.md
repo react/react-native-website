@@ -78,7 +78,7 @@ static isEnabled(): boolean;
 ### `beginEvent()`
 
 ```tsx
-static beginEvent(eventName: string | (() => string), args?: EventArgs);
+static beginEvent(eventName: EventName, args?: EventArgs);
 ```
 
 beginEvent/endEvent for starting and then ending a profile within the same call stack frame.
@@ -121,7 +121,25 @@ static endAsyncEvent(
 ### `counterEvent()`
 
 ```tsx
-static counterEvent(eventName: string | (() => string), value: number);
+static counterEvent(eventName: EventName, value: number);
 ```
 
 Register the value to the profileName on the systrace timeline.
+
+## Type Definitions
+
+### EventArgs
+
+Optional key-value string arguments attached to an event.
+
+| Type                                              |
+| ------------------------------------------------- |
+| object with string values (or `null`/`undefined`) |
+
+---
+
+### EventName
+
+| Type                                |
+| ----------------------------------- |
+| string or function returning string |
