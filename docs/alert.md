@@ -179,43 +179,34 @@ Create and display a prompt to enter some text in form of Alert.
 
 #### Example
 
-With `'login-password'`, `keyboardType` applies only to the login field.
-
 ```SnackPlayer name=Alert%20Prompt&supportedPlatforms=ios&ext=tsx
 import {useState} from 'react';
 import {
   Alert,
   Button,
+  PlatformColor,
   Pressable,
   StyleSheet,
   Text,
-  TextInput,
   View,
-  useColorScheme,
 } from 'react-native';
 import {SafeAreaProvider, SafeAreaView} from 'react-native-safe-area-context';
 
-type PromptType = 'default' | 'plain-text' | 'secure-text' | 'login-password';
-
-const TYPES: PromptType[] = [
+const TYPES = [
   'default',
   'plain-text',
   'secure-text',
   'login-password',
-];
+] as const;
+
+type PromptType = (typeof TYPES)[number];
 
 const KEYBOARD_TYPES = ['default', 'email-address', 'numeric', 'phone-pad'];
 
 const App = () => {
   const [type, setType] = useState<PromptType>('plain-text');
   const [keyboardType, setKeyboardType] = useState('default');
-  const [defaultValue, setDefaultValue] = useState('');
   const [result, setResult] = useState('Nothing submitted yet.');
-  const isDark = useColorScheme() === 'dark';
-  const theme = {
-    background: {backgroundColor: isDark ? 'black' : 'white'},
-    text: {color: isDark ? 'white' : 'black'},
-  };
 
   const openPrompt = () =>
     Alert.prompt(
@@ -246,14 +237,14 @@ const App = () => {
         },
       ],
       type,
-      defaultValue,
+      undefined,
       keyboardType,
     );
 
   return (
     <SafeAreaProvider>
-      <SafeAreaView style={[styles.container, theme.background]}>
-        <Text style={[styles.label, theme.text]}>type</Text>
+      <SafeAreaView style={styles.container}>
+        <Text style={styles.label}>type</Text>
         <View style={styles.chips}>
           {TYPES.map(item => (
             <Chip
@@ -265,7 +256,7 @@ const App = () => {
           ))}
         </View>
 
-        <Text style={[styles.label, theme.text]}>keyboardType</Text>
+        <Text style={styles.label}>keyboardType</Text>
         <View style={styles.chips}>
           {KEYBOARD_TYPES.map(item => (
             <Chip
@@ -277,18 +268,8 @@ const App = () => {
           ))}
         </View>
 
-        <Text style={[styles.label, theme.text]}>defaultValue</Text>
-        <TextInput
-          style={[styles.input, theme.text]}
-          value={defaultValue}
-          onChangeText={setDefaultValue}
-          placeholder="Optional default text"
-          placeholderTextColor="gray"
-          autoCapitalize="none"
-        />
-
         <Button title="Open prompt" onPress={openPrompt} />
-        <Text style={[styles.result, theme.text]}>{result}</Text>
+        <Text style={styles.result}>{result}</Text>
       </SafeAreaView>
     </SafeAreaProvider>
   );
@@ -318,9 +299,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     padding: 16,
     gap: 12,
+    backgroundColor: PlatformColor('systemBackground'),
   },
   label: {
     fontWeight: 'bold',
+    color: PlatformColor('label'),
   },
   chips: {
     flexDirection: 'row',
@@ -343,15 +326,9 @@ const styles = StyleSheet.create({
   chipTextSelected: {
     color: '#fff',
   },
-  input: {
-    height: 40,
-    borderWidth: 1,
-    borderColor: '#999',
-    borderRadius: 8,
-    paddingHorizontal: 10,
-  },
   result: {
     marginTop: 8,
+    color: PlatformColor('label'),
   },
 });
 
@@ -380,23 +357,23 @@ An iOS Alert button style.
 
 #### Example
 
-iOS accepts only one `'cancel'` button and one preferred button per alert, so the example clears the previous choice when you pick a new one.
-
 ```SnackPlayer name=Alert%20Button%20Styles&supportedPlatforms=ios&ext=tsx
 import {useState} from 'react';
 import {
   Alert,
   Button,
+  PlatformColor,
   Pressable,
   StyleSheet,
   Switch,
   Text,
   View,
-  useColorScheme,
 } from 'react-native';
 import {SafeAreaProvider, SafeAreaView} from 'react-native-safe-area-context';
 
-type ButtonStyle = 'default' | 'cancel' | 'destructive';
+const STYLES = ['default', 'cancel', 'destructive'] as const;
+
+type ButtonStyle = (typeof STYLES)[number];
 
 type ButtonConfig = {
   text: string;
@@ -404,19 +381,12 @@ type ButtonConfig = {
   isPreferred: boolean;
 };
 
-const STYLES: ButtonStyle[] = ['default', 'cancel', 'destructive'];
-
 const App = () => {
   const [buttons, setButtons] = useState<ButtonConfig[]>([
     {text: 'Cancel', style: 'cancel', isPreferred: false},
     {text: 'Delete', style: 'destructive', isPreferred: false},
     {text: 'OK', style: 'default', isPreferred: true},
   ]);
-  const isDark = useColorScheme() === 'dark';
-  const theme = {
-    background: {backgroundColor: isDark ? 'black' : 'white'},
-    text: {color: isDark ? 'white' : 'black'},
-  };
 
   const setStyle = (index: number, style: ButtonStyle) =>
     setButtons(current =>
@@ -454,10 +424,10 @@ const App = () => {
 
   return (
     <SafeAreaProvider>
-      <SafeAreaView style={[styles.container, theme.background]}>
+      <SafeAreaView style={styles.container}>
         {buttons.map((button, index) => (
           <View key={button.text} style={styles.row}>
-            <Text style={[styles.label, theme.text]}>{button.text}</Text>
+            <Text style={styles.label}>{button.text}</Text>
             <View style={styles.chips}>
               {STYLES.map(style => (
                 <Pressable
@@ -478,7 +448,7 @@ const App = () => {
               ))}
             </View>
             <View style={styles.preferred}>
-              <Text style={theme.text}>isPreferred</Text>
+              <Text style={styles.preferredText}>isPreferred</Text>
               <Switch
                 value={button.isPreferred}
                 onValueChange={value => setPreferred(index, value)}
@@ -498,12 +468,14 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     padding: 16,
     gap: 16,
+    backgroundColor: PlatformColor('systemBackground'),
   },
   row: {
     gap: 8,
   },
   label: {
     fontWeight: 'bold',
+    color: PlatformColor('label'),
   },
   chips: {
     flexDirection: 'row',
@@ -529,6 +501,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
+  },
+  preferredText: {
+    color: PlatformColor('label'),
   },
 });
 
