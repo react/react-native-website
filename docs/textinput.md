@@ -619,7 +619,7 @@ The following values work on Android only:
 #### Example
 
 ```SnackPlayer name=TextInput%20keyboardType&supportedPlatforms=ios,android&ext=tsx
-import {useState} from 'react';
+import {useRef, useState} from 'react';
 import {
   Pressable,
   StyleSheet,
@@ -651,14 +651,20 @@ const KEYBOARD_TYPES: {value: KeyboardType; platform?: 'iOS' | 'Android'}[] = [
 
 const App = () => {
   const [keyboardType, setKeyboardType] = useState<KeyboardType>('default');
+  const inputRef = useRef<TextInput>(null);
+
+  const select = (value: KeyboardType) => {
+    setKeyboardType(value);
+    // Keep the keyboard open while switching between values.
+    inputRef.current?.focus();
+  };
 
   return (
     <SafeAreaProvider>
       <SafeAreaView style={styles.container}>
         <Text style={styles.current}>keyboardType="{keyboardType}"</Text>
-        {/* The `key` remounts the input so the keyboard is rebuilt for every value. */}
         <TextInput
-          key={keyboardType}
+          ref={inputRef}
           style={styles.input}
           placeholder="Tap here to open the keyboard"
           autoCapitalize="none"
@@ -669,7 +675,7 @@ const App = () => {
           {KEYBOARD_TYPES.map(({value, platform}) => (
             <Pressable
               key={value}
-              onPress={() => setKeyboardType(value)}
+              onPress={() => select(value)}
               style={[
                 styles.button,
                 keyboardType === value && styles.selected,
@@ -1054,7 +1060,7 @@ The following values work on iOS only:
 #### Example
 
 ```SnackPlayer name=TextInput%20returnKeyType&supportedPlatforms=ios,android&ext=tsx
-import {useState} from 'react';
+import {useRef, useState} from 'react';
 import {
   Pressable,
   StyleSheet,
@@ -1088,14 +1094,20 @@ const RETURN_KEY_TYPES: {
 
 const App = () => {
   const [returnKeyType, setReturnKeyType] = useState<ReturnKeyType>('done');
+  const inputRef = useRef<TextInput>(null);
+
+  const select = (value: ReturnKeyType) => {
+    setReturnKeyType(value);
+    // Keep the keyboard open while switching between values.
+    inputRef.current?.focus();
+  };
 
   return (
     <SafeAreaProvider>
       <SafeAreaView style={styles.container}>
         <Text style={styles.current}>returnKeyType="{returnKeyType}"</Text>
-        {/* The `key` remounts the input so the keyboard is rebuilt for every value. */}
         <TextInput
-          key={returnKeyType}
+          ref={inputRef}
           style={styles.input}
           placeholder="Tap here to open the keyboard"
           autoCapitalize="none"
@@ -1106,7 +1118,7 @@ const App = () => {
           {RETURN_KEY_TYPES.map(({value, platform}) => (
             <Pressable
               key={value}
-              onPress={() => setReturnKeyType(value)}
+              onPress={() => select(value)}
               style={[
                 styles.button,
                 returnKeyType === value && styles.selected,
