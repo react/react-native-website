@@ -578,7 +578,7 @@ Note that the view can always be scrolled by calling `scrollTo`.
 
 ### `scrollEventThrottle`
 
-Limits how often scroll events will be fired while scrolling, specified as a time interval in ms. This may be useful when expensive work is performed in response to scrolling. Values &le; `16` will disable throttling, regardless of the refresh rate of the device. Negative values behave differently on each platform. On Android, they do not throttle, the same as `0`. On iOS with the New Architecture, only the events at the start and end of a drag, a momentum scroll or a programmatic scroll are sent.
+Limits how often scroll events will be fired while scrolling, specified as a time interval in ms. This may be useful when expensive work is performed in response to scrolling. Values &le; `16` will disable throttling, regardless of the refresh rate of the device.
 
 | Type   | Default |
 | ------ | ------- |
