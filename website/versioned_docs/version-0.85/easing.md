@@ -566,3 +566,13 @@ static inOut(easing: number);
 ```
 
 Makes any easing function symmetrical. The easing function will run forwards for half of the duration, then backwards for the rest of the duration.
+
+## Type Definitions
+
+### EasingFunction
+
+A function that maps the progress of an animation, `t`, to an eased value. It is the type of the values returned by the methods of `Easing`, and of the `easing` option of [`Animated.timing()`](animated#timing).
+
+```tsx
+type EasingFunction = (t: number) => number;
+```
