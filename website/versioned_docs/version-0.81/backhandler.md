@@ -132,3 +132,30 @@ static addEventListener(
 ```tsx
 static exitApp();
 ```
+
+## Type Definitions
+
+### BackPressEventName
+
+| Type |
+| ---- |
+| enum |
+
+**Constants:**
+
+| Value                 | Description |
+| --------------------- | ----------- |
+| `'backPress'`         |             |
+| `'hardwareBackPress'` |             |
+
+---
+
+### EventSubscription
+
+Returned by `addEventListener()`.
+
+```tsx
+interface EventSubscription {
+  remove(): void;
+}
+```
