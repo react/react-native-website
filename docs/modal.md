@@ -223,6 +223,152 @@ Possible values:
 | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
 | enum(`'fullScreen'`, `'pageSheet'`, `'formSheet'`, `'overFullScreen'`) | `fullScreen` if `transparent={false}`<hr />`overFullScreen` if `transparent={true}` |
 
+#### Example
+
+```SnackPlayer name=Modal%20presentationStyle&supportedPlatforms=ios&ext=tsx
+import {useState} from 'react';
+import {
+  Modal,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+  useColorScheme,
+} from 'react-native';
+import {SafeAreaView, SafeAreaProvider} from 'react-native-safe-area-context';
+
+const STYLES = [
+  'fullScreen',
+  'pageSheet',
+  'formSheet',
+  'overFullScreen',
+] as const;
+
+const App = () => {
+  const [modalVisible, setModalVisible] = useState(false);
+  const [style, setStyle] = useState<(typeof STYLES)[number]>('pageSheet');
+  const isDark = useColorScheme() === 'dark';
+  const theme = {
+    background: {backgroundColor: isDark ? 'black' : 'white'},
+    text: {color: isDark ? 'white' : 'black'},
+  };
+
+  return (
+    <SafeAreaProvider>
+      <SafeAreaView style={[styles.container, theme.background]}>
+        <Text style={[styles.title, theme.text]}>presentationStyle</Text>
+        <View style={styles.options}>
+          {STYLES.map(option => (
+            <Pressable
+              key={option}
+              style={[styles.chip, style === option && styles.chipSelected]}
+              onPress={() => setStyle(option)}>
+              <Text
+                style={[
+                  styles.chipText,
+                  style === option && styles.chipTextSelected,
+                ]}>
+                {option}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
+        <Text style={[styles.current, theme.text]}>Current: {style}</Text>
+        <Pressable
+          style={[styles.button, styles.buttonOpen]}
+          onPress={() => setModalVisible(true)}>
+          <Text style={styles.buttonText}>Open modal</Text>
+        </Pressable>
+        <Modal
+          animationType="slide"
+          presentationStyle={style}
+          visible={modalVisible}
+          onRequestClose={() => setModalVisible(false)}>
+          <View style={[styles.modalContent, theme.background]}>
+            <Text style={[styles.title, theme.text]}>{style}</Text>
+            <Text style={[styles.modalText, theme.text]}>
+              This modal uses presentationStyle="{style}".
+            </Text>
+            <Pressable
+              style={[styles.button, styles.buttonClose]}
+              onPress={() => setModalVisible(false)}>
+              <Text style={styles.buttonText}>Close</Text>
+            </Pressable>
+          </View>
+        </Modal>
+      </SafeAreaView>
+    </SafeAreaProvider>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 16,
+  },
+  title: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    marginBottom: 12,
+  },
+  options: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+  },
+  chip: {
+    borderWidth: 1,
+    borderColor: '#2196F3',
+    borderRadius: 16,
+    paddingVertical: 6,
+    paddingHorizontal: 12,
+    margin: 4,
+  },
+  chipSelected: {
+    backgroundColor: '#2196F3',
+  },
+  chipText: {
+    color: '#2196F3',
+  },
+  chipTextSelected: {
+    color: 'white',
+    fontWeight: 'bold',
+  },
+  current: {
+    marginVertical: 16,
+  },
+  button: {
+    borderRadius: 20,
+    padding: 10,
+  },
+  buttonOpen: {
+    backgroundColor: '#F194FF',
+  },
+  buttonClose: {
+    backgroundColor: '#2196F3',
+  },
+  buttonText: {
+    color: 'white',
+    fontWeight: 'bold',
+    textAlign: 'center',
+  },
+  modalContent: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 16,
+  },
+  modalText: {
+    marginBottom: 15,
+    textAlign: 'center',
+  },
+});
+
+export default App;
+```
+
 ---
 
 ### `statusBarTranslucent` <div className="label android">Android</div>
