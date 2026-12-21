@@ -145,19 +145,19 @@ The object takes one of two shapes: either `message` is required and `url` is op
 
 **Properties with a required `message`:**
 
-| Name    | Type   | Required |
-| ------- | ------ | -------- |
-| message | string | Yes      |
-| title   | string | No       |
-| url     | string | No       |
+| Name                                                         | Type   |
+| ------------------------------------------------------------ | ------ |
+| message <div className="label basic required">Required</div> | string |
+| title                                                        | string |
+| url                                                          | string |
 
 **Properties with a required `url`:**
 
-| Name    | Type   | Required |
-| ------- | ------ | -------- |
-| message | string | No       |
-| title   | string | No       |
-| url     | string | Yes      |
+| Name                                                     | Type   |
+| -------------------------------------------------------- | ------ |
+| message                                                  | string |
+| title                                                    | string |
+| url <div className="label basic required">Required</div> | string |
 
 ---
 
