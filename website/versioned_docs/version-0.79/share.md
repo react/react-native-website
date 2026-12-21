@@ -139,19 +139,27 @@ The dialog has been dismissed.
 
 ### ShareContent
 
-At least one of `message` and `url` is required.
+The object takes one of two shapes: either `message` is required and `url` is optional, or `url` is required and `message` is optional.
 
 | Type   |
 | ------ |
 | object |
 
-**Properties:**
+**Properties with a required `message`:**
 
-| Name    | Type   |
-| ------- | ------ |
-| title   | string |
-| url     | string |
-| message | string |
+| Name    | Type   | Required |
+| ------- | ------ | -------- |
+| message | string | Yes      |
+| title   | string | No       |
+| url     | string | No       |
+
+**Properties with a required `url`:**
+
+| Name    | Type   | Required |
+| ------- | ------ | -------- |
+| message | string | No       |
+| title   | string | No       |
+| url     | string | Yes      |
 
 ---
 
