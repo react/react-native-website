@@ -232,10 +232,10 @@ static setComponentProviderInstrumentationHook(
 
 A valid `hook` function accepts the following as arguments:
 
-| Name                                                                         | Type               |
-| ---------------------------------------------------------------------------- | ------------------ |
-| component <div className="label basic required">Required</div>               | ComponentProvider  |
-| scopedPerformanceLogger <div className="label basic required">Required</div> | IPerformanceLogger |
+| Name                                                                         | Type                                               |
+| ---------------------------------------------------------------------------- | -------------------------------------------------- |
+| component <div className="label basic required">Required</div>               | [ComponentProvider](appregistry#componentprovider) |
+| scopedPerformanceLogger <div className="label basic required">Required</div> | IPerformanceLogger                                 |
 
 The function must also return a React Component.
 
@@ -251,9 +251,9 @@ static setWrapperComponentProvider(
 
 **Parameters:**
 
-| Name                                                          | Type              |
-| ------------------------------------------------------------- | ----------------- |
-| provider <div className="label basic required">Required</div> | ComponentProvider |
+| Name                                                          | Type                                                             |
+| ------------------------------------------------------------- | ---------------------------------------------------------------- |
+| provider <div className="label basic required">Required</div> | [WrapperComponentProvider](appregistry#wrappercomponentprovider) |
 
 ---
 
@@ -314,6 +314,29 @@ Application configuration for the `registerConfig` method.
 
 > **Note:** Every config is expected to set either `component` or `run` function.
 
+### AppParameters
+
+The object passed to a [`Runnable`](appregistry#runnable) and to a [`WrapperComponentProvider`](appregistry#wrappercomponentprovider).
+
+| Type   |
+| ------ |
+| object |
+
+**Properties:**
+
+| Name         | Type               |
+| ------------ | ------------------ |
+| initialProps | object             |
+| rootTag      | [RootTag](roottag) |
+
+### ComponentProvider
+
+A function that returns a React component.
+
+| Type     |
+| -------- |
+| function |
+
 ### Registry
 
 | Type   |
@@ -335,10 +358,10 @@ Application configuration for the `registerConfig` method.
 
 **Properties:**
 
-| Name      | Type              |
-| --------- | ----------------- |
-| component | ComponentProvider |
-| run       | function          |
+| Name      | Type                                               |
+| --------- | -------------------------------------------------- |
+| component | [ComponentProvider](appregistry#componentprovider) |
+| run       | function                                           |
 
 ### Runnables
 
@@ -379,3 +402,17 @@ A valid `TaskProvider` is a function that returns a [`Task`](appregistry#task).
 | Type     |
 | -------- |
 | function |
+
+### WrapperComponentProvider
+
+A function that returns a React component used to wrap the root component.
+
+| Type     |
+| -------- |
+| function |
+
+**Parameters:**
+
+| Name                                                               | Type                                       | Description                                       |
+| ------------------------------------------------------------------ | ------------------------------------------ | ------------------------------------------------- |
+| appParameters <div className="label basic required">Required</div> | [AppParameters](appregistry#appparameters) | The parameters of the application being rendered. |
