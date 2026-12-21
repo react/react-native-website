@@ -71,18 +71,7 @@ static showActionSheetWithOptions: (
 );
 ```
 
-Display an iOS action sheet. The `options` object must contain one or more of:
-
-- `options` (array of strings) - a list of button titles (required)
-- `cancelButtonIndex` (int) - index of cancel button in `options`
-- `cancelButtonTintColor` (string) - the [color](colors) used for the change the text color of the cancel button
-- `destructiveButtonIndex` (int or array of ints) - indices of destructive buttons in `options`
-- `title` (string) - a title to show above the action sheet
-- `message` (string) - a message to show below the title
-- `anchor` (number) - the node to which the action sheet should be anchored (used for iPad)
-- `tintColor` (string) - the [color](colors) used for non-destructive button titles
-- `disabledButtonIndices` (array of numbers) - a list of button indices which should be disabled
-- `userInterfaceStyle` (string) - the interface style used for the action sheet, can be set to `light` or `dark`, otherwise the default system style will be used
+Display an iOS action sheet. The `options` object is an [`ActionSheetIOSOptions`](actionsheetios#actionsheetiosoptions).
 
 The 'callback' function takes one parameter, the zero-based index of the selected item.
 
@@ -140,3 +129,27 @@ The 'successCallback' function takes two parameters:
 
 - a boolean value signifying success or failure
 - a string that, in the case of success, indicates the method of sharing
+
+## Type Definitions
+
+### ActionSheetIOSOptions
+
+| Type   |
+| ------ |
+| object |
+
+**Properties:**
+
+| Name                                                         | Type                       | Description                                                                     |
+| ------------------------------------------------------------ | -------------------------- | ------------------------------------------------------------------------------- |
+| options <div className="label basic required">Required</div> | array of strings           | A list of button titles.                                                        |
+| title                                                        | string                     | A title to show above the action sheet.                                         |
+| message                                                      | string                     | A message to show below the title.                                              |
+| destructiveButtonIndex                                       | number or array of numbers | Indices of destructive buttons in `options`.                                    |
+| cancelButtonIndex                                            | number                     | Index of cancel button in `options`.                                            |
+| anchor                                                       | number                     | The node to which the action sheet should be anchored (used for iPad).          |
+| tintColor                                                    | [color](colors)            | The color used for non-destructive button titles.                               |
+| cancelButtonTintColor                                        | [color](colors)            | The color used for the text of the cancel button.                               |
+| disabledButtonTintColor                                      | [color](colors)            | The color used for the text of disabled buttons.                                |
+| userInterfaceStyle                                           | string                     | The interface style used for the action sheet, can be set to `light` or `dark`. |
+| disabledButtonIndices                                        | array of numbers           | A list of button indices which should be disabled.                              |
