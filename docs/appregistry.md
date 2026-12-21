@@ -449,8 +449,15 @@ A valid `TaskProvider` is a function that returns a [`Task`](appregistry#task).
 
 ### WrapperComponentProvider
 
-A function that returns a React component used to wrap the root component. It accepts the [`AppParameters`](appregistry#appparameters) and the `appKey` of the application being rendered, both optional.
+A function that returns a React component used to wrap the root component.
 
 | Type     |
 | -------- |
 | function |
+
+**Parameters:**
+
+| Name          | Type                                       | Description                                                 |
+| ------------- | ------------------------------------------ | ----------------------------------------------------------- |
+| appParameters | [AppParameters](appregistry#appparameters) | The parameters of the application being rendered.           |
+| appKey        | string                                     | The key the application being rendered was registered with. |
