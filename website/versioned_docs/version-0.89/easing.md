@@ -446,7 +446,7 @@ https://easings.net/#easeInCubic
 ### `poly()`
 
 ```tsx
-static poly(n: number);
+static poly(n: number): EasingFunction;
 ```
 
 A power function. Position is equal to the Nth power of elapsed time.
@@ -494,7 +494,7 @@ https://easings.net/#easeInExpo
 ### `elastic()`
 
 ```tsx
-static elastic(bounciness: number);
+static elastic(bounciness?: number): EasingFunction;
 ```
 
 A basic elastic interaction, similar to a spring oscillating back and forth.
@@ -508,7 +508,7 @@ https://easings.net/#easeInElastic
 ### `back()`
 
 ```tsx
-static back(s)
+static back(s?: number): EasingFunction;
 ```
 
 Use with `Animated.parallel()` to create a basic effect where the object animates back slightly as the animation starts.
@@ -530,7 +530,7 @@ https://easings.net/#easeInBounce
 ### `bezier()`
 
 ```tsx
-static bezier(x1: number, y1: number, x2: number, y2: number);
+static bezier(x1: number, y1: number, x2: number, y2: number): EasingFunction;
 ```
 
 Provides a cubic bezier curve, equivalent to CSS Transitions' `transition-timing-function`.
@@ -542,7 +542,7 @@ A useful tool to visualize cubic bezier curves can be found at https://cubic-bez
 ### `in()`
 
 ```tsx
-static in(easing: number);
+static in(easing: EasingFunction): EasingFunction;
 ```
 
 Runs an easing function forwards.
@@ -552,7 +552,7 @@ Runs an easing function forwards.
 ### `out()`
 
 ```tsx
-static out(easing: number);
+static out(easing: EasingFunction): EasingFunction;
 ```
 
 Runs an easing function backwards.
@@ -562,7 +562,17 @@ Runs an easing function backwards.
 ### `inOut()`
 
 ```tsx
-static inOut(easing: number);
+static inOut(easing: EasingFunction): EasingFunction;
 ```
 
 Makes any easing function symmetrical. The easing function will run forwards for half of the duration, then backwards for the rest of the duration.
+
+## Type Definitions
+
+### EasingFunction
+
+A function that maps the progress of an animation, `t`, to an eased value. It is the type of the values returned by the methods of `Easing`, and of the `easing` option of [`Animated.timing()`](animated#timing).
+
+```tsx
+type EasingFunction = (t: number) => number;
+```
