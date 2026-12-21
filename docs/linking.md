@@ -647,7 +647,7 @@ static addEventListener(
 ): EventSubscription;
 ```
 
-Add a handler to Linking changes by listening to the `url` event type and providing the handler.
+Add a handler to Linking changes by listening to the `url` event type and providing the handler. Returns an [`EventSubscription`](eventsubscription).
 
 ---
 

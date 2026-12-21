@@ -249,7 +249,7 @@ export default App;
 
 There are a few relevant changes to look at:
 
-1. You need to import the `EventSubscription` type from `react-native` to handle the `EventSubscription`
+1. You need to import the [`EventSubscription`](../eventsubscription) type from `react-native` to handle the `EventSubscription`
 2. You need to use a `useRef` to keep track of the `EventSubscription` reference
 3. You register the listener using an `useEffect` hook. The `onKeyAdded` function takes a callback with an object of type `KeyValuePair` as a function parameter.
 4. The callback added to `onKeyAdded` is executed every time the event is emitted from Native to JS.

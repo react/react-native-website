@@ -130,7 +130,7 @@ static addEventListener(
 ```
 
 Sets up a function that will be called whenever the specified event type on AppState occurs. Valid values for `eventType` are
-[listed above](#events). Returns the `EventSubscription`.
+[listed above](#events). Returns the [`EventSubscription`](eventsubscription).
 
 ## Properties
 

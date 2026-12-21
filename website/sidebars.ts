@@ -347,6 +347,7 @@ export default {
     'Object Types': [
       'boxshadowvalue',
       'dropshadowvalue',
+      'eventsubscription',
       'layoutevent',
       'pressevent',
       'react-node',
