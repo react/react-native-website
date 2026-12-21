@@ -100,7 +100,7 @@ export default App;
 
 ### [View Props](view.md#props)
 
-Only `children` and `testID` of the [View Props](view.md#props) are used. All other View props, such as `style`, `onLayout` and `accessibilityLabel`, are ignored.
+Inherits [View Props](view.md#props).
 
 ---
 

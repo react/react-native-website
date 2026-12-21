@@ -100,7 +100,7 @@ export default App;
 
 ### [View Props](view.md#props)
 
-Only `children`, `style` and `testID` of the [View Props](view.md#props) are used. `style` is applied to the container view that wraps the modal's children. All other View props, such as `onLayout` and `accessibilityLabel`, are ignored.
+Inherits [View Props](view.md#props).
 
 ---
 
