@@ -73,6 +73,8 @@ On Android at most three buttons can be specified. Android has a concept of a ne
 - Two buttons mean 'negative', 'positive' (such as 'Cancel', 'OK')
 - Three buttons mean 'neutral', 'negative', 'positive' (such as 'Later', 'Cancel', 'OK')
 
+If you specify more than three buttons, only the first three are used and the rest are ignored.
+
 Alerts on Android can be dismissed by tapping outside of the alert box. It is disabled by default and can be enabled by providing an optional [AlertOptions](alert#alertoptions) parameter with the cancelable property set to `true` i.e.<br/>`{cancelable: true}`.
 
 The cancel event can be handled by providing an `onDismiss` callback property inside the `options` parameter.
@@ -164,6 +166,8 @@ static prompt: (
 ```
 
 Create and display a prompt to enter some text in form of Alert.
+
+With the `'login-password'` type, the callback and the `onPress` of each button receive an object `{login: string, password: string}` instead of a string.
 
 **Parameters:**
 
@@ -541,12 +545,12 @@ An object describing the configuration of a button in the alert.
 
 **Objects properties:**
 
-| Name                                             | Type                                           | Description                                                                    |
-| ------------------------------------------------ | ---------------------------------------------- | ------------------------------------------------------------------------------ |
-| text                                             | string                                         | Button label.                                                                  |
-| onPress                                          | function                                       | Callback function when button is pressed.                                      |
-| style <div className="label ios">iOS</div>       | [AlertButtonStyle](alert#alertbuttonstyle-ios) | Button style, on Android this property will be ignored.                        |
-| isPreferred <div className="label ios">iOS</div> | boolean                                        | Whether button should be emphasized, on Android this property will be ignored. |
+| Name                                             | Type                                           | Description                                                                                              |
+| ------------------------------------------------ | ---------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| text                                             | string                                         | Button label.                                                                                            |
+| onPress                                          | function                                       | Callback function when button is pressed. For `login-password` prompts, it receives `{login, password}`. |
+| style <div className="label ios">iOS</div>       | [AlertButtonStyle](alert#alertbuttonstyle-ios) | Button style, on Android this property will be ignored.                                                  |
+| isPreferred <div className="label ios">iOS</div> | boolean                                        | Whether button should be emphasized, on Android this property will be ignored.                           |
 
 ---
 
