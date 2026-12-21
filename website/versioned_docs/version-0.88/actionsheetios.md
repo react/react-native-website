@@ -71,18 +71,7 @@ static showActionSheetWithOptions: (
 );
 ```
 
-Display an iOS action sheet. The `options` object is an [`ActionSheetIOSOptions`](actionsheetios#actionsheetiosoptions) and must contain one or more of:
-
-- `options` (array of strings) - a list of button titles (required)
-- `cancelButtonIndex` (int) - index of cancel button in `options`
-- `cancelButtonTintColor` (string) - the [color](colors) used for the change the text color of the cancel button
-- `destructiveButtonIndex` (int or array of ints) - indices of destructive buttons in `options`
-- `title` (string) - a title to show above the action sheet
-- `message` (string) - a message to show below the title
-- `anchor` (number) - the node to which the action sheet should be anchored (used for iPad)
-- `tintColor` (string) - the [color](colors) used for non-destructive button titles
-- `disabledButtonIndices` (array of numbers) - a list of button indices which should be disabled
-- `userInterfaceStyle` (string) - the interface style used for the action sheet, can be set to `light` or `dark`, otherwise the default system style will be used
+Display an iOS action sheet. The `options` object is an [`ActionSheetIOSOptions`](actionsheetios#actionsheetiosoptions).
 
 The 'callback' function takes one parameter, the zero-based index of the selected item.
 
