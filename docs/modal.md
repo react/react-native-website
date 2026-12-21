@@ -210,7 +210,7 @@ The `onShow` prop allows passing a function that will be called once the modal h
 
 ### `presentationStyle` <div className="label ios">iOS</div>
 
-The `presentationStyle` prop controls how the modal appears (generally on larger devices such as iPad or plus-sized iPhones). See https://developer.apple.com/reference/uikit/uimodalpresentationstyle for details.
+The `presentationStyle` prop controls how the modal appears (generally on larger devices such as iPad or plus-sized iPhones). See https://developer.apple.com/reference/uikit/uimodalpresentationstyle for details. On iOS, this prop is ignored when [`transparent`](#transparent) is `true`.
 
 Possible values:
 
@@ -397,7 +397,7 @@ When using `presentationStyle` of `pageSheet` or `formSheet`, this property will
 
 ### `transparent`
 
-The `transparent` prop determines whether your modal will fill the entire view. Setting this to `true` will render the modal over a transparent background.
+The `transparent` prop determines whether your modal will fill the entire view. Setting this to `true` will render the modal over a transparent background. On iOS, `transparent={true}` also presents the modal as `overFullScreen`, so the `presentationStyle` prop is ignored.
 
 | Type | Default |
 | ---- | ------- |
