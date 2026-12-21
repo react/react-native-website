@@ -74,7 +74,7 @@ On Android at most three buttons can be specified. Android has a concept of a ne
 - Two buttons mean 'negative', 'positive' (such as 'Cancel', 'OK')
 - Three buttons mean 'neutral', 'negative', 'positive' (such as 'Later', 'Cancel', 'OK')
 
-If you specify more than three buttons, only the first three are used and the rest are ignored. With four buttons, the first three become 'neutral', 'negative' and 'positive' and the fourth is not shown.
+If you specify more than three buttons, only the first three are used and the rest are ignored.
 
 Alerts on Android can be dismissed by tapping outside of the alert box. It is disabled by default and can be enabled by providing an optional [AlertOptions](alert#alertoptions) parameter with the cancelable property set to `true` i.e.<br/>`{cancelable: true}`.
 
