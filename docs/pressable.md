@@ -25,7 +25,7 @@ On an element wrapped by `Pressable`:
 
 After pressing [`onPressIn`](#onpressin), one of two things will happen:
 
-1. The person will remove their finger, triggering [`onPressOut`](#onpressout) and [`onPress`](#onpress). `onPressOut` is delayed until the press has lasted at least 130 milliseconds, so after a quick tap `onPress` is called first. After a longer press, `onPressOut` is called first.
+1. The person will remove their finger, triggering [`onPressOut`](#onpressout) and [`onPress`](#onpress). `onPressOut` is called no sooner than 130 milliseconds after `onPressIn`, so after a quick tap `onPress` is called first. After a longer press, `onPressOut` is called first. This minimum press duration applies to every `Pressable` and is separate from the `ScrollView` delay described above.
 2. If the person leaves their finger longer than 500 milliseconds before removing it, [`onLongPress`](#onlongpress) is triggered. ([`onPressOut`](#onpressout) will still fire when they remove their finger, but [`onPress`](#onpress) will not be called if `onLongPress` is set.)
 
 <img src="/docs/assets/d_pressable_pressing.svg" width="1000" alt="Diagram of the onPress events in sequence." />
@@ -324,7 +324,7 @@ Used only for documentation or testing (e.g. snapshot testing).
 
 ### `unstable_pressDelay`
 
-Duration (in milliseconds) to wait after press down before calling `onPressIn`. This prop overrides the default 130-millisecond delay for a `Pressable` inside a `ScrollView` when the scroll view press delay is enabled. Set it to `0` to restore the previous behavior.
+Duration (in milliseconds) to wait after press down before calling `onPressIn`. This prop overrides the default 130-millisecond delay for a `Pressable` inside a `ScrollView` when the scroll view press delay is enabled. Set it to `0` to restore the previous behaviour.
 
 | Type   |
 | ------ |
