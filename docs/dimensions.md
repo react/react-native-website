@@ -108,7 +108,7 @@ static addEventListener(
 ): EventSubscription;
 ```
 
-Add an event handler. Supported events:
+Add an event handler. Returns an [`EventSubscription`](eventsubscription). Supported events:
 
 - `change`: Fires when a property within the `Dimensions` object changes. The argument to the event handler is a [`DimensionsPayload`](#dimensionspayload) object.
 

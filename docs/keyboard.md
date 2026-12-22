@@ -81,7 +81,7 @@ static addListener: (
 
 The `addListener` function connects a JavaScript function to an identified native keyboard notification event.
 
-This function then returns the reference to the listener.
+This function then returns an [`EventSubscription`](eventsubscription), the reference to the listener.
 
 **Parameters:**
 

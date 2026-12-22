@@ -102,7 +102,7 @@ const styles = StyleSheet.create({
 export default App;
 ```
 
-`BackHandler.addEventListener` creates an event listener & returns an `EventSubscription` object which should be cleared using the `EventSubscription.remove` method.
+`BackHandler.addEventListener` creates an event listener & returns an [`EventSubscription`](eventsubscription) object which should be cleared using the `EventSubscription.remove` method.
 
 ## Usage with React Navigation
 
@@ -126,6 +126,8 @@ static addEventListener(
   handler: () => boolean | null | undefined,
 ): EventSubscription;
 ```
+
+Returns an [`EventSubscription`](eventsubscription).
 
 ---
 
