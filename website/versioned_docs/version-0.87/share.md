@@ -106,10 +106,10 @@ In Android, returns a Promise which will always be resolved with action being `S
 
 **Properties:**
 
-| Name                                                         | Type   | Description                                                                                                                                                                                                                                                                                                                                                                                  |
-| ------------------------------------------------------------ | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| content <div className="label basic required">Required</div> | object | `message` - a message to share<br/>`url` - a URL to share <div className="label ios">iOS</div><br/>`title` - title of the message <div className="label android">Android</div><hr/>At least one of `url` and `message` is required.                                                                                                                                                          |
-| options                                                      | object | `dialogTitle` <div className="label android">Android</div><br/>`excludedActivityTypes` <div className="label ios">iOS</div><br/>`subject` - a subject to share via email <div className="label ios">iOS</div><br/>`tintColor` <div className="label ios">iOS</div><br/>`anchor` - the node to which the action sheet should be anchored (used for iPad) <div className="label ios">iOS</div> |
+| Name                                                         | Type                               | Description                                                                                                                                                                                                                                                                                                                                                                                  |
+| ------------------------------------------------------------ | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| content <div className="label basic required">Required</div> | [ShareContent](share#sharecontent) | `message` - a message to share<br/>`url` - a URL to share <div className="label ios">iOS</div><br/>`title` - title of the message <div className="label android">Android</div><hr/>At least one of `url` and `message` is required.                                                                                                                                                          |
+| options                                                      | [ShareOptions](share#shareoptions) | `dialogTitle` <div className="label android">Android</div><br/>`excludedActivityTypes` <div className="label ios">iOS</div><br/>`subject` - a subject to share via email <div className="label ios">iOS</div><br/>`tintColor` <div className="label ios">iOS</div><br/>`anchor` - the node to which the action sheet should be anchored (used for iPad) <div className="label ios">iOS</div> |
 
 ---
 
@@ -132,3 +132,47 @@ static dismissedAction: 'dismissedAction';
 ```
 
 The dialog has been dismissed.
+
+## Type Definitions
+
+### ShareContent
+
+The object takes one of two shapes: either `message` is required and `url` is optional, or `url` is required and `message` is optional.
+
+| Type   |
+| ------ |
+| object |
+
+**Properties with a required `message`:**
+
+| Name                                                         | Type   |
+| ------------------------------------------------------------ | ------ |
+| message <div className="label basic required">Required</div> | string |
+| title                                                        | string |
+| url                                                          | string |
+
+**Properties with a required `url`:**
+
+| Name                                                     | Type   |
+| -------------------------------------------------------- | ------ |
+| message                                                  | string |
+| title                                                    | string |
+| url <div className="label basic required">Required</div> | string |
+
+---
+
+### ShareOptions
+
+| Type   |
+| ------ |
+| object |
+
+**Properties:**
+
+| Name                  | Type             |
+| --------------------- | ---------------- |
+| dialogTitle           | string           |
+| excludedActivityTypes | array of strings |
+| tintColor             | [color](colors)  |
+| subject               | string           |
+| anchor                | number           |
