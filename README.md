@@ -43,7 +43,7 @@ The website configuration can be found in the `website` directory. Visit the Doc
 
 The following is a high-level overview of relevant files and folders.
 
-```
+```text
 react-native-website/
 ├── docs/
 │   ├── [BASE VERSIONED DOC FILES]
@@ -91,7 +91,7 @@ react-native-website/
     ├── sidebarsCommunity.ts
     ├── sidebarsContributing.ts
     └── versions.json
-```
+```text
 
 ### Documentation sources
 
