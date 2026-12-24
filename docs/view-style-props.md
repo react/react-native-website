@@ -190,113 +190,113 @@ Controls the size of the background gradient. This is most useful when `backgrou
 
 ### `borderBottomColor`
 
-| Type               |
-| ------------------ |
-| [color](colors.md) |
+| Type               | Default   |
+| ------------------ | --------- |
+| [color](colors.md) | `'black'` |
 
 ---
 
 ### `borderBlockColor`
 
-| Type               |
-| ------------------ |
-| [color](colors.md) |
+| Type               | Default   |
+| ------------------ | --------- |
+| [color](colors.md) | `'black'` |
 
 ---
 
 ### `borderBlockEndColor`
 
-| Type               |
-| ------------------ |
-| [color](colors.md) |
+| Type               | Default   |
+| ------------------ | --------- |
+| [color](colors.md) | `'black'` |
 
 ---
 
 ### `borderBlockStartColor`
 
-| Type               |
-| ------------------ |
-| [color](colors.md) |
+| Type               | Default   |
+| ------------------ | --------- |
+| [color](colors.md) | `'black'` |
 
 ---
 
 ### `borderBottomEndRadius`
 
-| Type                              |
-| --------------------------------- |
-| number, string (percentage value) |
+| Type                              | Default |
+| --------------------------------- | ------- |
+| number, string (percentage value) | `0`     |
 
 ---
 
 ### `borderBottomLeftRadius`
 
-| Type                              |
-| --------------------------------- |
-| number, string (percentage value) |
+| Type                              | Default |
+| --------------------------------- | ------- |
+| number, string (percentage value) | `0`     |
 
 ---
 
 ### `borderBottomRightRadius`
 
-| Type                              |
-| --------------------------------- |
-| number, string (percentage value) |
+| Type                              | Default |
+| --------------------------------- | ------- |
+| number, string (percentage value) | `0`     |
 
 ---
 
 ### `borderBottomStartRadius`
 
-| Type                              |
-| --------------------------------- |
-| number, string (percentage value) |
+| Type                              | Default |
+| --------------------------------- | ------- |
+| number, string (percentage value) | `0`     |
 
 ---
 
 ### `borderStartEndRadius`
 
-| Type                              |
-| --------------------------------- |
-| number, string (percentage value) |
+| Type                              | Default |
+| --------------------------------- | ------- |
+| number, string (percentage value) | `0`     |
 
 ---
 
 ### `borderStartStartRadius`
 
-| Type                              |
-| --------------------------------- |
-| number, string (percentage value) |
+| Type                              | Default |
+| --------------------------------- | ------- |
+| number, string (percentage value) | `0`     |
 
 ---
 
 ### `borderEndEndRadius`
 
-| Type                              |
-| --------------------------------- |
-| number, string (percentage value) |
+| Type                              | Default |
+| --------------------------------- | ------- |
+| number, string (percentage value) | `0`     |
 
 ---
 
 ### `borderEndStartRadius`
 
-| Type                              |
-| --------------------------------- |
-| number, string (percentage value) |
+| Type                              | Default |
+| --------------------------------- | ------- |
+| number, string (percentage value) | `0`     |
 
 ---
 
 ### `borderBottomWidth`
 
-| Type   |
-| ------ |
-| number |
+| Type   | Default |
+| ------ | ------- |
+| number | `0`     |
 
 ---
 
 ### `borderColor`
 
-| Type               |
-| ------------------ |
-| [color](colors.md) |
+| Type               | Default   |
+| ------------------ | --------- |
+| [color](colors.md) | `'black'` |
 
 ---
 
@@ -304,33 +304,33 @@ Controls the size of the background gradient. This is most useful when `backgrou
 
 On iOS 13+, it is possible to change the corner curve of borders.
 
-| Type                               |
-| ---------------------------------- |
-| enum(`'circular'`, `'continuous'`) |
+| Type                               | Default      |
+| ---------------------------------- | ------------ |
+| enum(`'circular'`, `'continuous'`) | `'circular'` |
 
 ---
 
 ### `borderEndColor`
 
-| Type               |
-| ------------------ |
-| [color](colors.md) |
+| Type               | Default   |
+| ------------------ | --------- |
+| [color](colors.md) | `'black'` |
 
 ---
 
 ### `borderLeftColor`
 
-| Type               |
-| ------------------ |
-| [color](colors.md) |
+| Type               | Default   |
+| ------------------ | --------- |
+| [color](colors.md) | `'black'` |
 
 ---
 
 ### `borderLeftWidth`
 
-| Type   |
-| ------ |
-| number |
+| Type   | Default |
+| ------ | ------- |
+| number | `0`     |
 
 ---
 
@@ -338,97 +338,97 @@ On iOS 13+, it is possible to change the corner curve of borders.
 
 If the rounded border is not visible, try applying `overflow: 'hidden'` as well.
 
-| Type                              |
-| --------------------------------- |
-| number, string (percentage value) |
+| Type                              | Default |
+| --------------------------------- | ------- |
+| number, string (percentage value) | `0`     |
 
 ---
 
 ### `borderRightColor`
 
-| Type               |
-| ------------------ |
-| [color](colors.md) |
+| Type               | Default   |
+| ------------------ | --------- |
+| [color](colors.md) | `'black'` |
 
 ---
 
 ### `borderRightWidth`
 
-| Type   |
-| ------ |
-| number |
+| Type   | Default |
+| ------ | ------- |
+| number | `0`     |
 
 ---
 
 ### `borderStartColor`
 
-| Type               |
-| ------------------ |
-| [color](colors.md) |
+| Type               | Default   |
+| ------------------ | --------- |
+| [color](colors.md) | `'black'` |
 
 ---
 
 ### `borderStyle`
 
-| Type                                    |
-| --------------------------------------- |
-| enum(`'solid'`, `'dotted'`, `'dashed'`) |
+| Type                                    | Default   |
+| --------------------------------------- | --------- |
+| enum(`'solid'`, `'dotted'`, `'dashed'`) | `'solid'` |
 
 ---
 
 ### `borderTopColor`
 
-| Type               |
-| ------------------ |
-| [color](colors.md) |
+| Type               | Default   |
+| ------------------ | --------- |
+| [color](colors.md) | `'black'` |
 
 ---
 
 ### `borderTopEndRadius`
 
-| Type                              |
-| --------------------------------- |
-| number, string (percentage value) |
+| Type                              | Default |
+| --------------------------------- | ------- |
+| number, string (percentage value) | `0`     |
 
 ---
 
 ### `borderTopLeftRadius`
 
-| Type                              |
-| --------------------------------- |
-| number, string (percentage value) |
+| Type                              | Default |
+| --------------------------------- | ------- |
+| number, string (percentage value) | `0`     |
 
 ---
 
 ### `borderTopRightRadius`
 
-| Type                              |
-| --------------------------------- |
-| number, string (percentage value) |
+| Type                              | Default |
+| --------------------------------- | ------- |
+| number, string (percentage value) | `0`     |
 
 ---
 
 ### `borderTopStartRadius`
 
-| Type                              |
-| --------------------------------- |
-| number, string (percentage value) |
+| Type                              | Default |
+| --------------------------------- | ------- |
+| number, string (percentage value) | `0`     |
 
 ---
 
 ### `borderTopWidth`
 
-| Type   |
-| ------ |
-| number |
+| Type   | Default |
+| ------ | ------- |
+| number | `0`     |
 
 ---
 
 ### `borderWidth`
 
-| Type   |
-| ------ |
-| number |
+| Type   | Default |
+| ------ | ------- |
+| number | `0`     |
 
 ### `boxShadow`
 
