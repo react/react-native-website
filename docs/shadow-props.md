@@ -250,9 +250,9 @@ Sets the drop shadow color.
 
 This property will only work on Android API 28 and above. For similar functionality on lower Android APIs, use the [`elevation` property](view-style-props#elevation-android).
 
-| Type               |
-| ------------------ |
-| [color](colors.md) |
+| Type               | Default   |
+| ------------------ | --------- |
+| [color](colors.md) | `'black'` |
 
 ---
 
@@ -260,9 +260,9 @@ This property will only work on Android API 28 and above. For similar functional
 
 Sets the drop shadow offset.
 
-| Type                                     |
-| ---------------------------------------- |
-| object: `{width: number,height: number}` |
+| Type                                     | Default                  |
+| ---------------------------------------- | ------------------------ |
+| object: `{width: number,height: number}` | `{width: 0, height: -3}` |
 
 ---
 
@@ -270,9 +270,9 @@ Sets the drop shadow offset.
 
 Sets the drop shadow opacity (multiplied by the color's alpha component).
 
-| Type   |
-| ------ |
-| number |
+| Type   | Default |
+| ------ | ------- |
+| number | `0`     |
 
 ---
 
@@ -280,6 +280,6 @@ Sets the drop shadow opacity (multiplied by the color's alpha component).
 
 Sets the drop shadow blur radius.
 
-| Type   |
-| ------ |
-| number |
+| Type   | Default |
+| ------ | ------- |
+| number | `3`     |
