@@ -17,13 +17,11 @@ const DocsRating = ({label}) => {
   }
 
   const giveFeedback = value => {
-    if (window.ga) {
-      window.ga('send', {
-        hitType: 'event',
-        eventCategory: 'button',
-        eventAction: 'feedback',
-        eventLabel: label,
-        eventValue: value,
+    if (window.gtag) {
+      window.gtag('event', 'feedback', {
+        event_category: 'button',
+        event_label: label,
+        event_value: value,
       });
     }
     setHaveVoted(true);
