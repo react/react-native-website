@@ -390,9 +390,9 @@ export default App;
 
 See [MDN CSS Reference](https://developer.mozilla.org/en-US/docs/Web/CSS/align-content) for more details.
 
-| Type                                                                                                 | Required |
-| ---------------------------------------------------------------------------------------------------- | -------- |
-| enum('flex-start', 'flex-end', 'center', 'stretch', 'space-between', 'space-around', 'space-evenly') | No       |
+| Type                                                                                                 | Required | Default        |
+| ---------------------------------------------------------------------------------------------------- | -------- | -------------- |
+| enum('flex-start', 'flex-end', 'center', 'stretch', 'space-between', 'space-around', 'space-evenly') | No       | `'flex-start'` |
 
 ---
 
@@ -402,9 +402,9 @@ See [MDN CSS Reference](https://developer.mozilla.org/en-US/docs/Web/CSS/align-c
 
 See [MDN CSS Reference](https://developer.mozilla.org/en-US/docs/Web/CSS/align-items) for more details.
 
-| Type                                                            | Required |
-| --------------------------------------------------------------- | -------- |
-| enum('flex-start', 'flex-end', 'center', 'stretch', 'baseline') | No       |
+| Type                                                            | Required | Default     |
+| --------------------------------------------------------------- | -------- | ----------- |
+| enum('flex-start', 'flex-end', 'center', 'stretch', 'baseline') | No       | `'stretch'` |
 
 ---
 
@@ -414,9 +414,9 @@ See [MDN CSS Reference](https://developer.mozilla.org/en-US/docs/Web/CSS/align-i
 
 See [MDN CSS Reference](https://developer.mozilla.org/en-US/docs/Web/CSS/align-self) for more details.
 
-| Type                                                                    | Required |
-| ----------------------------------------------------------------------- | -------- |
-| enum('auto', 'flex-start', 'flex-end', 'center', 'stretch', 'baseline') | No       |
+| Type                                                                    | Required | Default  |
+| ----------------------------------------------------------------------- | -------- | -------- |
+| enum('auto', 'flex-start', 'flex-end', 'center', 'stretch', 'baseline') | No       | `'auto'` |
 
 ---
 
@@ -444,9 +444,9 @@ See [MDN CSS Reference](https://developer.mozilla.org/en-US/docs/Web/CSS/aspect-
 
 See [MDN CSS Reference](https://developer.mozilla.org/en-US/docs/Web/CSS/border-bottom-width) for more details.
 
-| Type   | Required |
-| ------ | -------- |
-| number | No       |
+| Type   | Required | Default |
+| ------ | -------- | ------- |
+| number | No       | `0`     |
 
 ---
 
@@ -454,9 +454,9 @@ See [MDN CSS Reference](https://developer.mozilla.org/en-US/docs/Web/CSS/border-
 
 When direction is `ltr`, `borderEndWidth` is equivalent to `borderRightWidth`. When direction is `rtl`, `borderEndWidth` is equivalent to `borderLeftWidth`.
 
-| Type   | Required |
-| ------ | -------- |
-| number | No       |
+| Type   | Required | Default |
+| ------ | -------- | ------- |
+| number | No       | `0`     |
 
 ---
 
@@ -466,9 +466,9 @@ When direction is `ltr`, `borderEndWidth` is equivalent to `borderRightWidth`. W
 
 See [MDN CSS Reference](https://developer.mozilla.org/en-US/docs/Web/CSS/border-left-width) for more details.
 
-| Type   | Required |
-| ------ | -------- |
-| number | No       |
+| Type   | Required | Default |
+| ------ | -------- | ------- |
+| number | No       | `0`     |
 
 ---
 
@@ -478,9 +478,9 @@ See [MDN CSS Reference](https://developer.mozilla.org/en-US/docs/Web/CSS/border-
 
 See [MDN CSS Reference](https://developer.mozilla.org/en-US/docs/Web/CSS/border-right-width) for more details.
 
-| Type   | Required |
-| ------ | -------- |
-| number | No       |
+| Type   | Required | Default |
+| ------ | -------- | ------- |
+| number | No       | `0`     |
 
 ---
 
@@ -488,9 +488,9 @@ See [MDN CSS Reference](https://developer.mozilla.org/en-US/docs/Web/CSS/border-
 
 When direction is `ltr`, `borderStartWidth` is equivalent to `borderLeftWidth`. When direction is `rtl`, `borderStartWidth` is equivalent to `borderRightWidth`.
 
-| Type   | Required |
-| ------ | -------- |
-| number | No       |
+| Type   | Required | Default |
+| ------ | -------- | ------- |
+| number | No       | `0`     |
 
 ---
 
@@ -500,9 +500,9 @@ When direction is `ltr`, `borderStartWidth` is equivalent to `borderLeftWidth`. 
 
 See [MDN CSS Reference](https://developer.mozilla.org/en-US/docs/Web/CSS/border-top-width) for more details.
 
-| Type   | Required |
-| ------ | -------- |
-| number | No       |
+| Type   | Required | Default |
+| ------ | -------- | ------- |
+| number | No       | `0`     |
 
 ---
 
@@ -512,9 +512,9 @@ See [MDN CSS Reference](https://developer.mozilla.org/en-US/docs/Web/CSS/border-
 
 See [MDN CSS Reference](https://developer.mozilla.org/en-US/docs/Web/CSS/border-width) for more details.
 
-| Type   | Required |
-| ------ | -------- |
-| number | No       |
+| Type   | Required | Default |
+| ------ | -------- | ------- |
+| number | No       | `0`     |
 
 ---
 
@@ -536,9 +536,9 @@ See [MDN CSS Reference](https://developer.mozilla.org/en-US/docs/Web/CSS/bottom)
 
 `boxSizing` defines how the element's various sizing props (`width`, `height`, `minWidth`, `minHeight`, etc.) are computed. If `boxSizing` is `border-box`, these sizes apply to the border box of the element. If it is `content-box`, they apply to the content box of the element. The default value is `border-box`. The [web documentation](https://developer.mozilla.org/en-US/docs/Web/CSS/box-sizing) is a good source of information if you wish to learn more about how this prop works.
 
-| Type                              | Required |
-| --------------------------------- | -------- |
-| enum('border-box', 'content-box') | No       |
+| Type                              | Required | Default        |
+| --------------------------------- | -------- | -------------- |
+| enum('border-box', 'content-box') | No       | `'border-box'` |
 
 ---
 
@@ -548,9 +548,9 @@ See [MDN CSS Reference](https://developer.mozilla.org/en-US/docs/Web/CSS/bottom)
 
 See [MDN CSS Reference](https://developer.mozilla.org/en-US/docs/Web/CSS/column-gap) for more details.
 
-| Type           | Required |
-| -------------- | -------- |
-| number, string | No       |
+| Type           | Required | Default |
+| -------------- | -------- | ------- |
+| number, string | No       | `0`     |
 
 ---
 
@@ -560,9 +560,9 @@ See [MDN CSS Reference](https://developer.mozilla.org/en-US/docs/Web/CSS/column-
 
 See [MDN CSS Reference](https://www.yogalayout.dev/docs/styling/layout-direction) for more details.
 
-| Type                          | Required |
-| ----------------------------- | -------- |
-| enum('inherit', 'ltr', 'rtl') | No       |
+| Type                          | Required | Default     |
+| ----------------------------- | -------- | ----------- |
+| enum('inherit', 'ltr', 'rtl') | No       | `'inherit'` |
 
 ---
 
@@ -572,9 +572,9 @@ See [MDN CSS Reference](https://www.yogalayout.dev/docs/styling/layout-direction
 
 It works similarly to `display` in CSS but only supports the values 'flex', 'none', and 'contents'. The default is `flex`.
 
-| Type                             | Required |
-| -------------------------------- | -------- |
-| enum('none', 'flex', 'contents') | No       |
+| Type                             | Required | Default  |
+| -------------------------------- | -------- | -------- |
+| enum('none', 'flex', 'contents') | No       | `'flex'` |
 
 ---
 
@@ -612,9 +612,9 @@ When `flex` is `-1`, the component is normally sized according to `width` and `h
 
 `flexBasis` is an axis-independent way of providing the default size of an item along the main axis. Setting the `flexBasis` of a child is similar to setting the `width` of that child if its parent is a container with `flexDirection: row` or setting the `height` of a child if its parent is a container with `flexDirection: column`. The `flexBasis` of an item is the default size of that item, the size of the item before any `flexGrow` and `flexShrink` calculations are performed.
 
-| Type           | Required |
-| -------------- | -------- |
-| number, string | No       |
+| Type           | Required | Default  |
+| -------------- | -------- | -------- |
+| number, string | No       | `'auto'` |
 
 ---
 
@@ -624,9 +624,9 @@ When `flex` is `-1`, the component is normally sized according to `width` and `h
 
 See [MDN CSS Reference](https://developer.mozilla.org/en-US/docs/Web/CSS/flex-direction) for more details.
 
-| Type                                                   | Required |
-| ------------------------------------------------------ | -------- |
-| enum('row', 'row-reverse', 'column', 'column-reverse') | No       |
+| Type                                                   | Required | Default    |
+| ------------------------------------------------------ | -------- | ---------- |
+| enum('row', 'row-reverse', 'column', 'column-reverse') | No       | `'column'` |
 
 ---
 
@@ -636,9 +636,9 @@ See [MDN CSS Reference](https://developer.mozilla.org/en-US/docs/Web/CSS/flex-di
 
 `flexGrow` accepts any floating point value >= 0, with 0 being the default value. A container will distribute any remaining space among its children weighted by the children’s `flexGrow` values.
 
-| Type   | Required |
-| ------ | -------- |
-| number | No       |
+| Type   | Required | Default |
+| ------ | -------- | ------- |
+| number | No       | `0`     |
 
 ---
 
@@ -648,9 +648,9 @@ See [MDN CSS Reference](https://developer.mozilla.org/en-US/docs/Web/CSS/flex-di
 
 `flexShrink` accepts any floating point value >= 0, with 0 being the default value. A container will shrink its children weighted by the children’s `flexShrink` values.
 
-| Type   | Required |
-| ------ | -------- |
-| number | No       |
+| Type   | Required | Default |
+| ------ | -------- | ------- |
+| number | No       | `0`     |
 
 ---
 
@@ -662,9 +662,9 @@ Note it does not work anymore with `alignItems: stretch` (the default), so you m
 
 See [MDN CSS Reference](https://developer.mozilla.org/en-US/docs/Web/CSS/flex-wrap) for more details.
 
-| Type                                   | Required |
-| -------------------------------------- | -------- |
-| enum('wrap', 'nowrap', 'wrap-reverse') | No       |
+| Type                                   | Required | Default    |
+| -------------------------------------- | -------- | ---------- |
+| enum('wrap', 'nowrap', 'wrap-reverse') | No       | `'nowrap'` |
 
 ---
 
@@ -674,9 +674,9 @@ See [MDN CSS Reference](https://developer.mozilla.org/en-US/docs/Web/CSS/flex-wr
 
 See [MDN CSS Reference](https://developer.mozilla.org/en-US/docs/Web/CSS/gap) for more details.
 
-| Type           | Required |
-| -------------- | -------- |
-| number, string | No       |
+| Type           | Required | Default |
+| -------------- | -------- | ------- |
+| number, string | No       | `0`     |
 
 ---
 
@@ -688,9 +688,9 @@ It works similarly to `height` in CSS, but in React Native you must use points o
 
 See [MDN CSS Reference](https://developer.mozilla.org/en-US/docs/Web/CSS/height) for more details.
 
-| Type           | Required |
-| -------------- | -------- |
-| number, string | No       |
+| Type           | Required | Default  |
+| -------------- | -------- | -------- |
+| number, string | No       | `'auto'` |
 
 ---
 
@@ -831,9 +831,9 @@ There are two values:
 
 See [MDN CSS Reference](https://developer.mozilla.org/en-US/docs/Web/CSS/justify-content) for more details.
 
-| Type                                                                                      | Required |
-| ----------------------------------------------------------------------------------------- | -------- |
-| enum('flex-start', 'flex-end', 'center', 'space-between', 'space-around', 'space-evenly') | No       |
+| Type                                                                                      | Required | Default        |
+| ----------------------------------------------------------------------------------------- | -------- | -------------- |
+| enum('flex-start', 'flex-end', 'center', 'space-between', 'space-around', 'space-evenly') | No       | `'flex-start'` |
 
 ---
 
@@ -857,9 +857,9 @@ Setting `margin` has the same effect as setting each of `marginTop`, `marginLeft
 
 See [MDN CSS Reference](https://developer.mozilla.org/en-US/docs/Web/CSS/margin) for more details.
 
-| Type           | Required |
-| -------------- | -------- |
-| number, string | No       |
+| Type           | Required | Default |
+| -------------- | -------- | ------- |
+| number, string | No       | `0`     |
 
 ---
 
@@ -867,9 +867,9 @@ See [MDN CSS Reference](https://developer.mozilla.org/en-US/docs/Web/CSS/margin)
 
 `marginBottom` works like `margin-bottom` in CSS. See [MDN CSS Reference](https://developer.mozilla.org/en-US/docs/Web/CSS/margin-bottom) for more details.
 
-| Type           | Required |
-| -------------- | -------- |
-| number, string | No       |
+| Type           | Required | Default |
+| -------------- | -------- | ------- |
+| number, string | No       | `0`     |
 
 ---
 
@@ -879,9 +879,9 @@ Equivalent to [`marginVertical`](layout-props#marginvertical).
 
 See [MDN CSS Reference](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/margin-block) for more details.
 
-| Type           | Required |
-| -------------- | -------- |
-| number, string | No       |
+| Type           | Required | Default |
+| -------------- | -------- | ------- |
+| number, string | No       | `0`     |
 
 ---
 
@@ -891,9 +891,9 @@ Equivalent to [`marginBottom`](layout-props#marginbottom).
 
 See [MDN CSS Reference](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/margin-block-end) for more details.
 
-| Type           | Required |
-| -------------- | -------- |
-| number, string | No       |
+| Type           | Required | Default |
+| -------------- | -------- | ------- |
+| number, string | No       | `0`     |
 
 ---
 
@@ -903,9 +903,9 @@ Equivalent to [`marginTop`](layout-props#margintop).
 
 See [MDN CSS Reference](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/margin-block-start) for more details.
 
-| Type           | Required |
-| -------------- | -------- |
-| number, string | No       |
+| Type           | Required | Default |
+| -------------- | -------- | ------- |
+| number, string | No       | `0`     |
 
 ---
 
@@ -913,9 +913,9 @@ See [MDN CSS Reference](https://developer.mozilla.org/en-US/docs/Web/CSS/Referen
 
 When direction is `ltr`, `marginEnd` is equivalent to `marginRight`. When direction is `rtl`, `marginEnd` is equivalent to `marginLeft`.
 
-| Type           | Required |
-| -------------- | -------- |
-| number, string | No       |
+| Type           | Required | Default |
+| -------------- | -------- | ------- |
+| number, string | No       | `0`     |
 
 ---
 
@@ -923,9 +923,9 @@ When direction is `ltr`, `marginEnd` is equivalent to `marginRight`. When direct
 
 Setting `marginHorizontal` has the same effect as setting both `marginLeft` and `marginRight`.
 
-| Type           | Required |
-| -------------- | -------- |
-| number, string | No       |
+| Type           | Required | Default |
+| -------------- | -------- | ------- |
+| number, string | No       | `0`     |
 
 ---
 
@@ -935,9 +935,9 @@ Equivalent to [`marginHorizontal`](layout-props#marginhorizontal).
 
 See [MDN CSS Reference](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/margin-inline) for more details.
 
-| Type           | Required |
-| -------------- | -------- |
-| number, string | No       |
+| Type           | Required | Default |
+| -------------- | -------- | ------- |
+| number, string | No       | `0`     |
 
 ---
 
@@ -947,9 +947,9 @@ When direction is `ltr`, `marginInlineEnd` is equivalent to [`marginEnd`](layout
 
 See [MDN CSS Reference](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/margin-inline-end) for more details.
 
-| Type           | Required |
-| -------------- | -------- |
-| number, string | No       |
+| Type           | Required | Default |
+| -------------- | -------- | ------- |
+| number, string | No       | `0`     |
 
 ---
 
@@ -959,9 +959,9 @@ When direction is `ltr`, `marginInlineStart` is equivalent to [`marginStart`](la
 
 See [MDN CSS Reference](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/margin-inline-start) for more details.
 
-| Type           | Required |
-| -------------- | -------- |
-| number, string | No       |
+| Type           | Required | Default |
+| -------------- | -------- | ------- |
+| number, string | No       | `0`     |
 
 ---
 
@@ -969,9 +969,9 @@ See [MDN CSS Reference](https://developer.mozilla.org/en-US/docs/Web/CSS/Referen
 
 `marginLeft` works like `margin-left` in CSS. See [MDN CSS Reference](https://developer.mozilla.org/en-US/docs/Web/CSS/margin-left) for more details.
 
-| Type           | Required |
-| -------------- | -------- |
-| number, string | No       |
+| Type           | Required | Default |
+| -------------- | -------- | ------- |
+| number, string | No       | `0`     |
 
 ---
 
@@ -981,9 +981,9 @@ See [MDN CSS Reference](https://developer.mozilla.org/en-US/docs/Web/CSS/Referen
 
 See [MDN CSS Reference](https://developer.mozilla.org/en-US/docs/Web/CSS/margin-right) for more details.
 
-| Type           | Required |
-| -------------- | -------- |
-| number, string | No       |
+| Type           | Required | Default |
+| -------------- | -------- | ------- |
+| number, string | No       | `0`     |
 
 ---
 
@@ -991,9 +991,9 @@ See [MDN CSS Reference](https://developer.mozilla.org/en-US/docs/Web/CSS/margin-
 
 When direction is `ltr`, `marginStart` is equivalent to `marginLeft`. When direction is `rtl`, `marginStart` is equivalent to `marginRight`.
 
-| Type           | Required |
-| -------------- | -------- |
-| number, string | No       |
+| Type           | Required | Default |
+| -------------- | -------- | ------- |
+| number, string | No       | `0`     |
 
 ---
 
@@ -1003,9 +1003,9 @@ When direction is `ltr`, `marginStart` is equivalent to `marginLeft`. When direc
 
 See [MDN CSS Reference](https://developer.mozilla.org/en-US/docs/Web/CSS/margin-top) for more details.
 
-| Type           | Required |
-| -------------- | -------- |
-| number, string | No       |
+| Type           | Required | Default |
+| -------------- | -------- | ------- |
+| number, string | No       | `0`     |
 
 ---
 
@@ -1013,9 +1013,9 @@ See [MDN CSS Reference](https://developer.mozilla.org/en-US/docs/Web/CSS/margin-
 
 Setting `marginVertical` has the same effect as setting both `marginTop` and `marginBottom`.
 
-| Type           | Required |
-| -------------- | -------- |
-| number, string | No       |
+| Type           | Required | Default |
+| -------------- | -------- | ------- |
+| number, string | No       | `0`     |
 
 ---
 
@@ -1081,9 +1081,9 @@ See [MDN CSS Reference](https://developer.mozilla.org/en-US/docs/Web/CSS/min-wid
 
 See [MDN CSS Reference](https://developer.mozilla.org/en-US/docs/Web/CSS/overflow) for more details.
 
-| Type                                | Required |
-| ----------------------------------- | -------- |
-| enum('visible', 'hidden', 'scroll') | No       |
+| Type                                | Required | Default     |
+| ----------------------------------- | -------- | ----------- |
+| enum('visible', 'hidden', 'scroll') | No       | `'visible'` |
 
 ---
 
@@ -1093,9 +1093,9 @@ Setting `padding` has the same effect as setting each of `paddingTop`, `paddingB
 
 See [MDN CSS Reference](https://developer.mozilla.org/en-US/docs/Web/CSS/padding) for more details.
 
-| Type           | Required |
-| -------------- | -------- |
-| number, string | No       |
+| Type           | Required | Default |
+| -------------- | -------- | ------- |
+| number, string | No       | `0`     |
 
 ---
 
@@ -1105,9 +1105,9 @@ See [MDN CSS Reference](https://developer.mozilla.org/en-US/docs/Web/CSS/padding
 
 See [MDN CSS Reference](https://developer.mozilla.org/en-US/docs/Web/CSS/padding-bottom) for more details.
 
-| Type           | Required |
-| -------------- | -------- |
-| number, string | No       |
+| Type           | Required | Default |
+| -------------- | -------- | ------- |
+| number, string | No       | `0`     |
 
 ---
 
@@ -1117,9 +1117,9 @@ Equivalent to [`paddingVertical`](layout-props#paddingvertical).
 
 See [MDN CSS Reference](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/padding-block) for more details.
 
-| Type           | Required |
-| -------------- | -------- |
-| number, string | No       |
+| Type           | Required | Default |
+| -------------- | -------- | ------- |
+| number, string | No       | `0`     |
 
 ---
 
@@ -1129,9 +1129,9 @@ Equivalent to [`paddingBottom`](layout-props#paddingbottom).
 
 See [MDN CSS Reference](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/padding-block-end) for more details.
 
-| Type           | Required |
-| -------------- | -------- |
-| number, string | No       |
+| Type           | Required | Default |
+| -------------- | -------- | ------- |
+| number, string | No       | `0`     |
 
 ---
 
@@ -1141,9 +1141,9 @@ Equivalent to [`paddingTop`](layout-props#paddingtop).
 
 See [MDN CSS Reference](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/padding-block-start) for more details.
 
-| Type           | Required |
-| -------------- | -------- |
-| number, string | No       |
+| Type           | Required | Default |
+| -------------- | -------- | ------- |
+| number, string | No       | `0`     |
 
 ---
 
@@ -1151,9 +1151,9 @@ See [MDN CSS Reference](https://developer.mozilla.org/en-US/docs/Web/CSS/Referen
 
 When direction is `ltr`, `paddingEnd` is equivalent to `paddingRight`. When direction is `rtl`, `paddingEnd` is equivalent to `paddingLeft`.
 
-| Type           | Required |
-| -------------- | -------- |
-| number, string | No       |
+| Type           | Required | Default |
+| -------------- | -------- | ------- |
+| number, string | No       | `0`     |
 
 ---
 
@@ -1161,9 +1161,9 @@ When direction is `ltr`, `paddingEnd` is equivalent to `paddingRight`. When dire
 
 Setting `paddingHorizontal` is like setting both of `paddingLeft` and `paddingRight`.
 
-| Type           | Required |
-| -------------- | -------- |
-| number, string | No       |
+| Type           | Required | Default |
+| -------------- | -------- | ------- |
+| number, string | No       | `0`     |
 
 ---
 
@@ -1173,9 +1173,9 @@ Equivalent to [`paddingHorizontal`](layout-props#paddinghorizontal).
 
 See [MDN CSS Reference](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/padding-inline) for more details.
 
-| Type           | Required |
-| -------------- | -------- |
-| number, string | No       |
+| Type           | Required | Default |
+| -------------- | -------- | ------- |
+| number, string | No       | `0`     |
 
 ---
 
@@ -1185,9 +1185,9 @@ When direction is `ltr`, `paddingInlineEnd` is equivalent to [`paddingEnd`](layo
 
 See [MDN CSS Reference](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/padding-inline-end) for more details.
 
-| Type           | Required |
-| -------------- | -------- |
-| number, string | No       |
+| Type           | Required | Default |
+| -------------- | -------- | ------- |
+| number, string | No       | `0`     |
 
 ---
 
@@ -1197,9 +1197,9 @@ When direction is `ltr`, `paddingInlineStart` is equivalent to [`paddingStart`](
 
 See [MDN CSS Reference](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/padding-inline-start) for more details.
 
-| Type           | Required |
-| -------------- | -------- |
-| number, string | No       |
+| Type           | Required | Default |
+| -------------- | -------- | ------- |
+| number, string | No       | `0`     |
 
 ---
 
@@ -1209,9 +1209,9 @@ See [MDN CSS Reference](https://developer.mozilla.org/en-US/docs/Web/CSS/Referen
 
 See [MDN CSS Reference](https://developer.mozilla.org/en-US/docs/Web/CSS/padding-left) for more details.
 
-| Type           | Required |
-| -------------- | -------- |
-| number, string | No       |
+| Type           | Required | Default |
+| -------------- | -------- | ------- |
+| number, string | No       | `0`     |
 
 ---
 
@@ -1221,9 +1221,9 @@ See [MDN CSS Reference](https://developer.mozilla.org/en-US/docs/Web/CSS/padding
 
 See [MDN CSS Reference](https://developer.mozilla.org/en-US/docs/Web/CSS/padding-right) for more details.
 
-| Type           | Required |
-| -------------- | -------- |
-| number, string | No       |
+| Type           | Required | Default |
+| -------------- | -------- | ------- |
+| number, string | No       | `0`     |
 
 ---
 
@@ -1231,9 +1231,9 @@ See [MDN CSS Reference](https://developer.mozilla.org/en-US/docs/Web/CSS/padding
 
 When direction is `ltr`, `paddingStart` is equivalent to `paddingLeft`. When direction is `rtl`, `paddingStart` is equivalent to `paddingRight`.
 
-| Type           | Required |
-| -------------- | -------- |
-| number, string | No       |
+| Type           | Required | Default |
+| -------------- | -------- | ------- |
+| number, string | No       | `0`     |
 
 ---
 
@@ -1243,9 +1243,9 @@ When direction is `ltr`, `paddingStart` is equivalent to `paddingLeft`. When dir
 
 See [MDN CSS Reference](https://developer.mozilla.org/en-US/docs/Web/CSS/padding-top) for more details.
 
-| Type           | Required |
-| -------------- | -------- |
-| number, string | No       |
+| Type           | Required | Default |
+| -------------- | -------- | ------- |
+| number, string | No       | `0`     |
 
 ---
 
@@ -1253,9 +1253,9 @@ See [MDN CSS Reference](https://developer.mozilla.org/en-US/docs/Web/CSS/padding
 
 Setting `paddingVertical` is like setting both of `paddingTop` and `paddingBottom`.
 
-| Type           | Required |
-| -------------- | -------- |
-| number, string | No       |
+| Type           | Required | Default |
+| -------------- | -------- | ------- |
+| number, string | No       | `0`     |
 
 ---
 
@@ -1272,9 +1272,9 @@ Setting `paddingVertical` is like setting both of `paddingTop` and `paddingBotto
 
 For more information, see the [Layout with Flexbox docs](./flexbox.md#position). Also, [the Yoga documentation](https://www.yogalayout.dev/docs/styling/position) has more details on how `position` differs between React Native and CSS.
 
-| Type                                   | Required |
-| -------------------------------------- | -------- |
-| enum('absolute', 'relative', 'static') | No       |
+| Type                                   | Required | Default      |
+| -------------------------------------- | -------- | ------------ |
+| enum('absolute', 'relative', 'static') | No       | `'relative'` |
 
 ---
 
@@ -1298,9 +1298,9 @@ See [MDN CSS Reference](https://developer.mozilla.org/en-US/docs/Web/CSS/right) 
 
 See [MDN CSS Reference](https://developer.mozilla.org/en-US/docs/Web/CSS/row-gap) for more details.
 
-| Type           | Required |
-| -------------- | -------- |
-| number, string | No       |
+| Type           | Required | Default |
+| -------------- | -------- | ------- |
+| number, string | No       | `0`     |
 
 ---
 
@@ -1338,9 +1338,9 @@ It works similarly to `width` in CSS, but in React Native you must use points or
 
 See [MDN CSS Reference](https://developer.mozilla.org/en-US/docs/Web/CSS/width) for more details.
 
-| Type           | Required |
-| -------------- | -------- |
-| number, string | No       |
+| Type           | Required | Default  |
+| -------------- | -------- | -------- |
+| number, string | No       | `'auto'` |
 
 ---
 
