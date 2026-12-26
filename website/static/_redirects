@@ -82,6 +82,7 @@
 
 # Changed blog post dates
 /blog/2021/03/11/version-0.64   /blog/2021/03/12/version-0.64
+/blog/2026/10/19/react-native-0.88   /blog/2026/10/16/react-native-0.88
 
 # Removed pages
 /docs/new-architecture-app-modules-android   https://github.com/reactwg/react-native-new-architecture#guides
