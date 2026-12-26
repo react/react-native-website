@@ -240,11 +240,11 @@ Rendered when the list is empty. Can be a React Component (e.g. `SomeComponent`)
 
 ### `ListItemComponent`
 
-Each data item is rendered using this element. Can be a React Component Class, or a render function.
+Each data item is rendered using this component. It can be a function component or a class component, but not an element such as `<SomeComponent />`.
 
-| Type                |
-| ------------------- |
-| component, function |
+| Type      |
+| --------- |
+| component |
 
 ---
 

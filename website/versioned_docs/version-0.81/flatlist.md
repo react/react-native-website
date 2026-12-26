@@ -340,7 +340,8 @@ This is a convenience wrapper around [`<VirtualizedList>`](virtualizedlist.md), 
 - Internal state is not preserved when content scrolls out of the render window. Make sure all your data is captured in the item data or external stores like Flux, Redux, or Relay.
 - This is a `PureComponent` which means that it will not re-render if `props` remain shallow-equal. Make sure that everything your `renderItem` function depends on is passed as a prop (e.g. `extraData`) that is not `===` after updates, otherwise your UI may not update on changes. This includes the `data` prop and parent component state.
 - In order to constrain memory and enable smooth scrolling, content is rendered asynchronously offscreen. This means it's possible to scroll faster than the fill rate and momentarily see blank content. This is a tradeoff that can be adjusted to suit the needs of each application, and we are working on improving it behind the scenes.
-- By default, the list looks for a `key` prop on each item and uses that for the React key. Alternatively, you can provide a custom `keyExtractor` prop.
+- By default, the list uses each item's `key` prop as the React key, and falls back to its `id` prop and then its index. Alternatively, you can provide a custom `keyExtractor` prop.
+- A `FlatList` nested inside another list with the same orientation renders a plain `View` instead of a `ScrollView`, so `ScrollView` props and scrolling methods do not apply to it.
 
 ---
 
@@ -368,7 +369,7 @@ renderItem({
 }): JSX.Element;
 ```
 
-Takes an item from `data` and renders it into the list.
+Takes an item from `data` and renders it into the list. Required unless you provide [`ListItemComponent`](#listitemcomponent).
 
 Provides additional metadata like `index` if you need it, as well as a more generic `separators.updateProps` function which let you set whatever props you want to change the rendering of either the leading separator or trailing separator in case the more common `highlight` and `unhighlight` (which set the `highlighted: boolean` prop) are insufficient for your use case.
 
@@ -416,11 +417,11 @@ Example usage:
 
 ### <div className="label required basic">Required</div> **`data`**
 
-An array (or array-like list) of items to render. Other data types can be used by targeting [`VirtualizedList`](virtualizedlist.md) directly.
+An array (or array-like list) of items to render. Other data types can be used by targeting [`VirtualizedList`](virtualizedlist.md) directly. Passing `null` or `undefined` renders an empty list.
 
-| Type      |
-| --------- |
-| ArrayLike |
+| Type                       |
+| -------------------------- |
+| ArrayLike, null, undefined |
 
 ---
 
@@ -484,9 +485,21 @@ Styling for internal View for `ListHeaderComponent`.
 
 ---
 
+### `ListItemComponent`
+
+Each data item is rendered using this component, as an alternative to `renderItem`. It receives the same props, and takes precedence over `renderItem` when both are provided. Pass a component, not an element such as `<SomeComponent />`.
+
+| Type      |
+| --------- |
+| component |
+
+---
+
 ### `columnWrapperStyle`
 
 Optional custom style for multi-item rows generated when `numColumns > 1`.
+
+Using this prop when `numColumns` is not greater than `1` throws an error.
 
 | Type                           |
 | ------------------------------ |
@@ -550,6 +563,8 @@ How many items to render in the initial batch. This should be enough to fill the
 
 Instead of starting at the top with the first item, start at `initialScrollIndex`. This disables the "scroll to top" optimization that keeps the first `initialNumToRender` items always rendered and immediately renders the items starting at this initial index. Requires `getItemLayout` to be implemented.
 
+Without `getItemLayout`, an index beyond the measured items throws an error, unless you provide [`onScrollToIndexFailed`](virtualizedlist.md#onscrolltoindexfailed).
+
 | Type   |
 | ------ |
 | number |
@@ -584,6 +599,8 @@ Used to extract a unique key for a given item at the specified index. Key is use
 
 Multiple columns can only be rendered with `horizontal={false}` and will zig-zag like a `flexWrap` layout. Items should all be the same height - masonry layouts are not supported.
 
+The default is `1`. Using a value greater than `1` together with `horizontal` throws an error. Changing `numColumns` after the list mounts also throws. To change it, change the `key` prop of the `FlatList` so that it remounts.
+
 | Type   |
 | ------ |
 | number |
@@ -596,7 +613,7 @@ Multiple columns can only be rendered with `horizontal={false}` and will zig-zag
 () => void;
 ```
 
-If provided, a standard RefreshControl will be added for "Pull to Refresh" functionality. Make sure to also set the `refreshing` prop correctly.
+If provided, a standard RefreshControl will be added for "Pull to Refresh" functionality. You must also set the `refreshing` prop to a boolean, or the list throws an error.
 
 | Type     |
 | -------- |
@@ -606,11 +623,17 @@ If provided, a standard RefreshControl will be added for "Pull to Refresh" funct
 
 ### `onViewableItemsChanged`
 
-Called when the viewability of rows changes, as defined by the `viewabilityConfig` prop.
+```tsx
+(info: {changed: ViewToken[], viewableItems: ViewToken[]}) => void;
+```
 
-| Type                                                                                                  |
-| ----------------------------------------------------------------------------------------------------- |
-| `md (callback: {changed: [ViewToken](viewtoken)[], viewableItems: [ViewToken](viewtoken)[]} => void;` |
+Called when the viewability of rows changes, as defined by the `viewabilityConfig` prop. See [`ViewToken`](viewtoken.md) for the item type.
+
+Adding or removing this prop after the list mounts throws an error. So does using it together with `viewabilityConfigCallbackPairs`.
+
+| Type     |
+| -------- |
+| function |
 
 ---
 
@@ -640,7 +663,7 @@ Set this true while waiting for new data from a refresh.
 Using this property may lead to bugs (missing content) in some circumstances - use at your own risk.
 :::
 
-When `true`, offscreen child views are removed from their native backing superview when offscreen. This may improve scroll performance for large lists. On Android the default value is `true`.
+When `true`, offscreen child views are removed from their native backing superview when offscreen. This may improve scroll performance for large lists. The default value is `true` on Android and `false` on iOS.
 
 | Type    |
 | ------- |
@@ -648,9 +671,19 @@ When `true`, offscreen child views are removed from their native backing supervi
 
 ---
 
+### `strictMode`
+
+When `true`, the list memoizes its item renderer to avoid unnecessary re-renders.
+
+| Type    | Default |
+| ------- | ------- |
+| boolean | `false` |
+
+---
+
 ### `viewabilityConfig`
 
-See [`ViewabilityHelper.js`](https://github.com/react/react-native/blob/main/packages/react-native/Libraries/Lists/ViewabilityHelper.js) for flow type and further documentation.
+See [`ViewabilityHelper.js`](https://github.com/react/react-native/blob/main/packages/virtualized-lists/Lists/ViewabilityHelper.js) for flow type and further documentation.
 
 | Type              |
 | ----------------- |
@@ -665,7 +698,9 @@ See [`ViewabilityHelper.js`](https://github.com/react/react-native/blob/main/pac
 | itemVisiblePercentThreshold      | number  |
 | waitForInteraction               | boolean |
 
-At least one of the `viewAreaCoveragePercentThreshold` or `itemVisiblePercentThreshold` is required. This needs to be done in the `constructor` to avoid following error ([ref](https://github.com/react/react-native/issues/17408)):
+Set exactly one of `viewAreaCoveragePercentThreshold` or `itemVisiblePercentThreshold`. Setting both or neither throws an error. If you omit `viewabilityConfig`, the list uses `viewAreaCoveragePercentThreshold: 0`.
+
+Define the config where it does not change between renders, for example in the `constructor`, to avoid the following error ([ref](https://github.com/react/react-native/issues/17408)):
 
 ```
   Error: Changing viewabilityConfig on the fly is not supported
@@ -708,13 +743,25 @@ Nothing is considered viewable until the user scrolls or `recordInteraction` is 
 
 ### `viewabilityConfigCallbackPairs`
 
-List of `ViewabilityConfig`/`onViewableItemsChanged` pairs. A specific `onViewableItemsChanged` will be called when its corresponding `ViewabilityConfig`'s conditions are met. See `ViewabilityHelper.js` for flow type and further documentation.
+List of `ViewabilityConfig`/`onViewableItemsChanged` pairs. A specific `onViewableItemsChanged` will be called when its corresponding `ViewabilityConfig`'s conditions are met. See [`ViewabilityHelper.js`](https://github.com/react/react-native/blob/main/packages/virtualized-lists/Lists/ViewabilityHelper.js) for flow type and further documentation.
+
+Passing a different array after the list mounts throws an error, so keep the same array between renders.
 
 | Type                                   |
 | -------------------------------------- |
 | array of ViewabilityConfigCallbackPair |
 
 ## Methods
+
+### `recordInteraction()`
+
+```tsx
+recordInteraction();
+```
+
+Tells the list that an interaction has occurred, which triggers viewability calculations, for example when `waitForInteraction` is `true` and the user has not scrolled.
+
+---
 
 ### `flashScrollIndicators()`
 
@@ -729,7 +776,7 @@ Displays the scroll indicators momentarily.
 ### `getNativeScrollRef()`
 
 ```tsx
-getNativeScrollRef(): React.ElementRef<typeof ScrollViewComponent>;
+getNativeScrollRef(): React.ElementRef<typeof View> | React.ElementRef<ScrollViewNativeComponent> | undefined;
 ```
 
 Provides a reference to the underlying scroll component
@@ -739,7 +786,7 @@ Provides a reference to the underlying scroll component
 ### `getScrollResponder()`
 
 ```tsx
-getScrollResponder(): ScrollResponderMixin;
+getScrollResponder(): ScrollResponderType | undefined;
 ```
 
 Provides a handle to the underlying scroll responder.
@@ -753,6 +800,16 @@ getScrollableNode(): any;
 ```
 
 Provides a handle to the underlying scroll node.
+
+### `setNativeProps()`
+
+```tsx
+setNativeProps(props: object);
+```
+
+Sets native props directly on the underlying scroll view. See [Direct Manipulation](legacy/direct-manipulation).
+
+---
 
 ### `scrollToEnd()`
 
@@ -787,7 +844,7 @@ scrollToIndex: (params: {
 
 Scrolls to the item at the specified index such that it is positioned in the viewable area such that `viewPosition` 0 places it at the top, 1 at the bottom, and 0.5 centered in the middle.
 
-> Note: Cannot scroll to locations outside the render window without specifying the `getItemLayout` prop.
+> Note: Cannot scroll to locations outside the render window without specifying the `getItemLayout` prop. Without it, scrolling to an unmeasured index throws an error, unless you provide `onScrollToIndexFailed`. An index outside the data also throws.
 
 **Parameters:**
 
@@ -810,6 +867,7 @@ Valid `params` keys are:
 scrollToItem(params: {
   animated?: ?boolean,
   item: Item,
+  viewOffset?: number,
   viewPosition?: number,
 });
 ```
@@ -828,6 +886,7 @@ Valid `params` keys are:
 
 - 'animated' (boolean) - Whether the list should do an animation while scrolling. Defaults to `true`.
 - 'item' (object) - The item to scroll to. Required.
+- 'viewOffset' (number) - A fixed number of pixels to offset the final target position.
 - 'viewPosition' (number)
 
 ---
