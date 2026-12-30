@@ -27,8 +27,8 @@ On an element wrapped by `Pressable`:
 
 After pressing [`onPressIn`](#onpressin), one of two things will happen:
 
-1. The person will remove their finger, triggering [`onPressOut`](#onpressout) followed by [`onPress`](#onpress).
-2. If the person leaves their finger longer than 500 milliseconds before removing it, [`onLongPress`](#onlongpress) is triggered. ([`onPressOut`](#onpressout) will still fire when they remove their finger.)
+1. The person will remove their finger, triggering [`onPressOut`](#onpressout) and [`onPress`](#onpress). `onPressOut` is called no sooner than 130 milliseconds after `onPressIn`, so after a quick tap `onPress` is called first. After a longer press, `onPressOut` is called first. This minimum press duration applies to every `Pressable` and is separate from the `ScrollView` delay described above.
+2. If the person leaves their finger longer than 500 milliseconds before removing it, [`onLongPress`](#onlongpress) is triggered. ([`onPressOut`](#onpressout) will still fire when they remove their finger, but [`onPress`](#onpress) will not be called if `onLongPress` is set.)
 
 <img src="/docs/assets/d_pressable_pressing.svg" width="1000" alt="Diagram of the onPress events in sequence." />
 
@@ -37,7 +37,7 @@ Fingers are not the most precise instruments, and it is common for users to acci
 `PressRect` allows presses to move beyond the element and its `HitRect` while maintaining activation and being eligible for a "press"—think of sliding your finger slowly away from a button you're pressing down on.
 
 :::note
-The touch area never extends past the parent view bounds and the Z-index of sibling views always takes precedence if a touch hits two overlapping views.
+The Z-index of sibling views always takes precedence if a touch hits two overlapping views.
 :::
 
 <figure>
@@ -208,6 +208,10 @@ Pass `null` or `undefined` to defer initialization. The hook returns `null` unti
 
 ## Props
 
+### [View Props](view.md#props)
+
+Inherits [View Props](view#props). `onMouseEnter` and `onMouseLeave` are not supported, use [`onHoverIn`](#onhoverin) and [`onHoverOut`](#onhoverout) instead.
+
 ### `android_disableSound` <div className="label android">Android</div>
 
 If true, doesn't play Android system sound on press.
@@ -218,23 +222,39 @@ If true, doesn't play Android system sound on press.
 
 ### `android_ripple` <div className="label android">Android</div>
 
-Enables the Android ripple effect and configures its properties. The `color` field accepts both plain colors and [`PlatformColor`](platformcolor) values, so you can reference theme attributes like `?attr/colorAccent`. When a `PlatformColor` is used, the ripple is automatically updated when the system configuration changes (for example, when switching between light and dark mode).
+Enables the Android ripple effect and configures its properties. The `color` field accepts both plain colors and [`PlatformColor`](platformcolor) values, so you can reference theme attributes like `?attr/colorAccent`. When a `PlatformColor` is used, the ripple is automatically updated when the system configuration changes (for example, when switching between light and dark mode). The ripple is shown only if `color`, `borderless` or `radius` is set. Setting only `foreground` or `alpha` has no effect.
 
 | Type                                   |
 | -------------------------------------- |
 | [RippleConfig](pressable#rippleconfig) |
 
+### `blockNativeResponder`
+
+Whether to prevent any other native components from becoming responder while this `Pressable` is responder.
+
+| Type    | Default |
+| ------- | ------- |
+| boolean | `false` |
+
+### `cancelable`
+
+Whether a press gesture can be interrupted by a parent gesture such as a scroll event.
+
+| Type    | Default |
+| ------- | ------- |
+| boolean | `true`  |
+
 ### `children`
 
 Either children or a function that receives a boolean reflecting whether the component is currently pressed.
 
-| Type                     |
-| ------------------------ |
-| [React Node](react-node) |
+| Type                                                                                |
+| ----------------------------------------------------------------------------------- |
+| [React Node](react-node) or `md ({ pressed: boolean }) => [React Node](react-node)` |
 
 ### `delayLongPress`
 
-Duration (in milliseconds) from `onPressIn` before `onLongPress` is called.
+Duration (in milliseconds) from `onPressIn` before `onLongPress` is called. The minimum value is `10`. When not set, `onLongPress` is called 500 milliseconds after the touch starts, so the default is reduced by [`unstable_pressDelay`](#unstable_pressdelay).
 
 | Type   | Default |
 | ------ | ------- |
@@ -242,7 +262,7 @@ Duration (in milliseconds) from `onPressIn` before `onLongPress` is called.
 
 ### `disabled`
 
-Whether the press behavior is disabled.
+Whether the press behavior is disabled. When set, it also overrides `disabled` in `accessibilityState` and `aria-disabled`.
 
 | Type    | Default |
 | ------- | ------- |
@@ -282,7 +302,7 @@ Called if the time after `onPressIn` lasts longer than 500 milliseconds. This ti
 
 ### `onPress`
 
-Called after `onPressOut`.
+Called when the touch is released. After a quick tap it is called before [`onPressOut`](#onpressout), see [How it works](#how-it-works).
 
 | Type                                                   |
 | ------------------------------------------------------ |
@@ -338,7 +358,7 @@ Used only for documentation or testing (e.g. snapshot testing).
 
 ### `unstable_pressDelay`
 
-Duration (in milliseconds) to wait after press down before calling `onPressIn`. This prop overrides the default 130-millisecond delay for a `Pressable` inside a `ScrollView` when the scroll view press delay is enabled, set it to `0` to restore previous default bechaviour.
+Duration (in milliseconds) to wait after press down before calling `onPressIn`. This prop overrides the default 130-millisecond delay for a `Pressable` inside a `ScrollView` when the scroll view press delay is enabled. Set it to `0` to restore the previous behaviour.
 
 | Type   |
 | ------ |
