@@ -84,7 +84,7 @@ export default codegenNativeComponent<NativeProps>(
 </TabItem>
 <TabItem value="flow">
 
-```ts title="Demo/RCTWebView/js/RCTWebViewNativeComponent.js":
+```flow title="Demo/RCTWebView/js/RCTWebViewNativeComponent.js"
 // @flow strict-local
 
 import type {CodegenTypes, HostComponent, ViewProps} from 'react-native';
@@ -96,8 +96,8 @@ type WebViewScriptLoadedEvent = $ReadOnly<{|
 
 type NativeProps = $ReadOnly<{|
   ...ViewProps,
-  sourceURL?: string;
-  onScriptLoaded?: CodegenTypes.BubblingEventHandler<WebViewScriptLoadedEvent>?;
+  sourceURL?: string,
+  onScriptLoaded?: ?CodegenTypes.BubblingEventHandler<WebViewScriptLoadedEvent>,
 |}>;
 
 export default (codegenNativeComponent<NativeProps>(
