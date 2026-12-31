@@ -29,7 +29,7 @@
     "dev:vercel": "vercel dev"
   },
   "devDependencies": {
-    "@eslint/css": "^2.0.0",
+    "@eslint/css": "^2.0.1",
     "@eslint/js": "^9.39.4",
     "@manypkg/cli": "^0.25.1",
     "@typescript-eslint/eslint-plugin": "^8.71.2",
@@ -44,7 +44,7 @@
     "eslint-plugin-yml": "^3.9.0",
     "globals": "^17.14.0",
     "husky": "^9.1.7",
-    "prettier": "^3.10.1",
+    "prettier": "^3.10.3",
     "pretty-quick": "^4.2.2",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.71.2"
