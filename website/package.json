@@ -73,7 +73,7 @@
     "@types/google.analytics": "^0.0.46",
     "@types/react": "^19.3.3",
     "eslint": "^9.39.4",
-    "glob": "^14.0.6",
+    "glob": "^15.0.14",
     "prettier": "^3.10.1",
     "remark-cli": "^12.0.1",
     "sass": "1.108.2",
